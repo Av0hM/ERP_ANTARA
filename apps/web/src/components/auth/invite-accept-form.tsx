@@ -97,7 +97,7 @@ export function InviteAcceptForm({
     validation.status === "valid" &&
     !session?.error &&
     !!session?.accessToken &&
-    session.user.email?.toLowerCase() === validation.email.toLowerCase();
+    session.user?.email?.toLowerCase() === validation.email.toLowerCase();
 
   const wrongAccount =
     !!session?.accessToken &&

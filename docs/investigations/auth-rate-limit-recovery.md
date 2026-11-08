@@ -190,6 +190,29 @@ The PostgreSQL fixture was initialized with `initdb -D /tmp/antara-auth-limiter-
 
 Deploy API before Web: new Web requires AUTH_RATE_LIMITED on a backend 429; an old API's unmarked 429 will safely show service-unavailable instead of a login cooldown. No compatibility fallback guesses that every proxy 429 is a user quota.
 
+### API/Web version skew and unavailable messages
+
+API-first deployment is required to preserve the intended cooldown behavior during rollout. Verify the API contract in a controlled environment before enabling the new Web build. Successful authentication is unchanged; new Web with an old API fails safely on an unmarked 429, without creating a session or automatically retrying. This is a compatibility requirement, not evidence that every login will fail.
+
+The current IdentityThrottleGuard response is HTTP 429 with `Retry-After: <positive integer seconds>` and:
+
+```json
+{
+  "statusCode": 429,
+  "code": "AUTH_RATE_LIMITED",
+  "message": "Too many authentication attempts",
+  "error": "Too Many Requests"
+}
+```
+
+The legacy response omits `code`. In `backend-auth.ts`, `locallyLimited` requires both HTTP 429 and the exact code. Legacy 429 (even with Retry-After), wrong-code/malformed 429, HTTP 500/502/503/504, fetch timeout/network failure, and malformed successful auth responses produce `BackendAuthError("backend_unavailable")`. Only marked 429 produces `rate_limited` and propagates Retry-After to an absolute retryAt. HTTP 401/403 instead produce `credentials`.
+
+For Google, `backend-sign-in.ts` maps backend_unavailable to `/login/error?reason=service-unavailable`; `auth-ux.ts` renders **“The sign-in service is temporarily unavailable. Your sign-in was not completed. Please start a new attempt shortly.”** A marked 429 instead redirects to `/login/rate-limited` with retryAt when available.
+
+The exact text **“The sign-in service is unavailable. Please try again shortly.”** belongs to the credentials form's `result?.code === "backend_unavailable"` branch in `login-form.tsx`. It is not the current Google error-page wording. Version skew explains the unavailable classification, but does not by itself establish why a Google attempt reportedly displayed the credentials wording. Live versions, response bodies, and the production cause remain unverified; no production access was used.
+
+If Web has already been rolled out first, bring API to the matching contract (or restore a compatible Web build) through the normal deployment process. Do not broaden classification to arbitrary 429 responses, and do not replay failed OAuth callbacks. Validate a fresh attempt after versions match.
+
 ## H. Remaining risks and boundaries
 
 - Exact production cause/bucket and deployed topology remain unproven; no production commands, logs, configuration, traffic, or accounts were accessed.

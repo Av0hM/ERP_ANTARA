@@ -75,7 +75,9 @@ for (const [status, code] of [
   [403, "credentials"],
   [429, "rate_limited"],
   [500, "backend_unavailable"],
+  [502, "backend_unavailable"],
   [503, "backend_unavailable"],
+  [504, "backend_unavailable"],
 ] as const) {
   test(`backend ${status} reports ${code}`, async () => {
     const originalFetch = globalThis.fetch;
@@ -171,3 +173,22 @@ test("Retry-After supports seconds and HTTP dates without shortening the wait", 
   for (const value of [null, "invalid", "0", "-1"])
     expect(backendRetryAt(value, now)).toBeUndefined();
 });
+
+for (const body of [
+  "not JSON",
+  JSON.stringify({ user: { id: "incomplete" } }),
+]) {
+  test(`malformed successful backend response is unavailable: ${body}`, async () => {
+    const original = globalThis.fetch;
+    try {
+      globalThis.fetch = async () => new Response(body, { status: 200 });
+      await expect(
+        authenticateWithBackend("http://localhost/api", "google-callback", {
+          idToken: "fixture-token",
+        }),
+      ).rejects.toMatchObject({ code: "backend_unavailable" });
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+}

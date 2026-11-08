@@ -33,12 +33,37 @@ test("known backend auth failure has a safe service message and a fresh-login li
 }) => {
   await page.goto("/login/error?reason=service-unavailable");
   await expect(
-    page.getByText("The sign-in service is temporarily unavailable.", {
-      exact: false,
-    }),
+    page.getByText(
+      "The sign-in service is temporarily unavailable. Your sign-in was not completed. Please start a new attempt shortly.",
+      { exact: true },
+    ),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Back to login" }),
   ).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("timer")).toHaveCount(0);
+});
+
+test("credentials backend_unavailable renders the inline service message", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/callback/credentials*", (route) =>
+    route.fulfill({
+      json: {
+        url: "http://127.0.0.1:3110/api/auth/error?error=CredentialsSignin&code=backend_unavailable",
+      },
+    }),
+  );
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("fixture@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill("fixture-password");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await expect(
+    page.getByText(
+      "The sign-in service is unavailable. Please try again shortly.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("timer")).toHaveCount(0);
 });

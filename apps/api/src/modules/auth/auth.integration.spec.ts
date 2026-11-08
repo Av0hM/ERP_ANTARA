@@ -899,6 +899,24 @@ integration("Phase 2 authentication: isolated PostgreSQL", () => {
       sessions.refresh(rotated.refreshToken),
     ]);
     expect(race.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(race.filter((r) => r.status === "rejected")).toHaveLength(1);
+    const active = await db.session.findUniqueOrThrow({
+      where: { id: stored.id },
+    });
+    expect(active.revokedAt).toBeNull(); // Losing rotation must not revoke the winner.
+    const successful = race.find((r) => r.status === "fulfilled");
+    if (successful?.status !== "fulfilled")
+      throw new Error("Expected rotation winner");
+    expect(active.refreshTokenHash).toBe(
+      refreshDigest(successful.value.refreshToken),
+    );
+    await expect(
+      sessions.authenticateAccess(
+        await jwt.verifyAsync(successful.value.accessToken, {
+          secret: "phase2-isolated-fixture-secret",
+        }),
+      ),
+    ).resolves.toMatchObject({ id: "rotate" });
     await db.session.update({
       where: { id: stored.id },
       data: { expiresAt: new Date(0) },

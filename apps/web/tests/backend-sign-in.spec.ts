@@ -231,3 +231,43 @@ test("unmarked proxy/provider 429 is unavailable, not a login cooldown", async (
     globalThis.fetch = original;
   }
 });
+
+for (const marked of [true, false]) {
+  test(`${marked ? "current" : "legacy"} API 429 contract selects the safe Google destination`, async () => {
+    const original = globalThis.fetch;
+    const now = Date.now();
+    let calls = 0;
+    try {
+      globalThis.fetch = async () => {
+        calls++;
+        return Response.json(
+          {
+            statusCode: 429,
+            ...(marked ? { code: "AUTH_RATE_LIMITED" } : {}),
+            message: "Too many authentication attempts",
+            error: "Too Many Requests",
+          },
+          { status: 429, headers: { "Retry-After": "180" } },
+        );
+      };
+      const result = await backendSignIn(
+        "http://localhost/api",
+        user(),
+        account,
+      );
+      if (marked) {
+        const destination = new URL(String(result), "http://localhost");
+        expect(destination.pathname).toBe("/login/rate-limited");
+        expect(
+          Number(destination.searchParams.get("retryAt")),
+        ).toBeGreaterThanOrEqual(now + 180000);
+      } else {
+        // Retry-After alone must not classify a legacy/proxy 429 as a local quota.
+        expect(result).toBe("/login/error?reason=service-unavailable");
+      }
+      expect(calls).toBe(1);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+}

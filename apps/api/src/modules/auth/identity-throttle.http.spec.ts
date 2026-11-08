@@ -130,8 +130,16 @@ describe("Actual auth route identity throttling over HTTP", () => {
         expect((await post(route, body("alice", i))).status).toBe(201);
       const limited = await post(route, body("alice", 21));
       expect(limited.status).toBe(429);
-      expect(await limited.json()).toMatchObject({ code: "AUTH_RATE_LIMITED" });
-      expect(limited.headers.get("Retry-After")).toBeTruthy();
+      expect(await limited.json()).toEqual({
+        statusCode: 429,
+        code: "AUTH_RATE_LIMITED",
+        message: "Too many authentication attempts",
+        error: "Too Many Requests",
+      });
+      const retryAfter = Number(limited.headers.get("Retry-After"));
+      expect(Number.isInteger(retryAfter)).toBe(true);
+      expect(retryAfter).toBeGreaterThanOrEqual(1);
+      expect(retryAfter).toBeLessThanOrEqual(60);
       for (let i = 0; i < 50; i++)
         expect((await post(route, body(`independent${i}`, 0))).status).toBe(
           201,

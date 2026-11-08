@@ -5,6 +5,7 @@ import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Eye, EyeOff, Sparkles } from "lucide-react";
 
+import { isUsableSession } from "@/lib/session-safety";
 import { Button } from "@/components/ui/button";
 import { clearExpiredLoginCooldown } from "@/lib/login-cooldown";
 
@@ -16,7 +17,7 @@ export function LoginForm({
   googleAuthEnabled?: boolean;
 }) {
   const router = useRouter();
-  const { status } = useSession();
+  const { status, data: session } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,10 +32,10 @@ export function LoginForm({
   }, []);
 
   useEffect(() => {
-    if (status === "authenticated") {
+    if (status === "authenticated" && isUsableSession(session)) {
       router.replace(callbackUrl);
     }
-  }, [callbackUrl, router, status]);
+  }, [callbackUrl, router, status, session]);
 
   const handleCredentialsSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

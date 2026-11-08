@@ -7,12 +7,14 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DashboardContext, UiContext } from "@antara/contracts";
+import { isUsableSession } from "@/lib/session-safety";
 import { fetchUiContext } from "@/lib/operations-api";
 import { Sidebar } from "./sidebar";
 import { MobileNav } from "./mobile-nav";
@@ -48,7 +50,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }>();
   const [accepted, setAccepted] = useState("");
   const [notice, setNotice] = useState("");
-  const token = session?.accessToken;
+  const usable = isUsableSession(session);
+  const token = usable ? session?.accessToken : undefined;
+  const logoutStarted = useRef(false);
   const context = useQuery({
     queryKey: ["ui-context", token],
     queryFn: () => fetchUiContext(token!),
@@ -62,6 +66,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   });
   const logout = useCallback(
     async (expired = false) => {
+      if (logoutStarted.current) return;
+      logoutStarted.current = true;
       setLeaving(true);
       await client.cancelQueries();
       client.clear();
@@ -72,6 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         );
       } catch {
         setNotice("Sign out could not finish. Please retry.");
+        logoutStarted.current = false;
         setLeaving(false);
       }
     },
@@ -82,8 +89,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       client.clear();
       router.replace("/login");
     }
-    if (session?.error || (status === "authenticated" && !token))
-      void logout(true);
   }, [status, session?.error, token, client, router, logout]);
   useEffect(() => {
     const handle = (event: Event) => {
@@ -143,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (requested && requested !== current.id)
       router.replace(`/dashboard?context=${encodeURIComponent(current.id)}`);
   }, [data, current, preference?.userId, requested, router]);
-  if (leaving || status !== "authenticated")
+  if (leaving || status !== "authenticated" || !usable)
     return (
       <p role="status" className="p-8">
         {leaving ? "Signing out…" : "Loading your session…"}

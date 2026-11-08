@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
 import { ReactNode, useState } from "react";
 
+import { SessionSafetyBoundary } from "./session-safety-boundary";
 import { ConnectivityStatus } from "./connectivity-status";
 import { TransitionOverlay } from "@/components/providers/transition-overlay";
 import { ToastProvider } from "@/components/ui/toast";
@@ -34,7 +35,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <ConnectivityStatus />
-          {children}
+          <SessionSafetyBoundary>{children}</SessionSafetyBoundary>
         </ToastProvider>
         <TransitionOverlay />
       </QueryClientProvider>

@@ -15,7 +15,8 @@ export function backendAuthCallbacks(
           !["OWNER", "ADMIN", "MEMBER"].includes(user.role) ||
           !user.accessToken ||
           !user.refreshToken ||
-          !Number.isFinite(expires)
+          !Number.isFinite(expires) ||
+          expires <= Date.now()
         ) {
           throw new Error("Backend session is incomplete");
         }
@@ -29,6 +30,7 @@ export function backendAuthCallbacks(
         return token;
       }
 
+      if (token.error) return refreshAccessToken(apiUrl, token);
       if (
         typeof token.accessTokenExpires === "number" &&
         Date.now() < token.accessTokenExpires - 30_000
@@ -39,6 +41,29 @@ export function backendAuthCallbacks(
       return refreshAccessToken(apiUrl, token);
     },
     async session({ session, token }) {
+      session.error = typeof token.error === "string" ? token.error : undefined;
+      session.accessTokenExpires =
+        typeof token.accessTokenExpires === "number"
+          ? token.accessTokenExpires
+          : undefined;
+      session.refreshRetryAt =
+        typeof token.refreshRetryAt === "number"
+          ? token.refreshRetryAt
+          : undefined;
+      if (
+        session.error ||
+        !token.sub ||
+        !token.accessToken ||
+        typeof token.accessTokenExpires !== "number" ||
+        token.accessTokenExpires <= Date.now()
+      ) {
+        return {
+          expires: session.expires,
+          error: session.error ?? "RefreshAccessTokenError",
+          accessTokenExpires: session.accessTokenExpires,
+          refreshRetryAt: session.refreshRetryAt,
+        };
+      }
       if (session.user) {
         session.user.id = String(token.sub ?? "");
         session.user.email = token.email ?? session.user.email;

@@ -1,3 +1,4 @@
+import { configureHttpBoundary } from "./common/http/configure-http-boundary";
 import { SafeExceptionFilter } from "./common/errors/safe-exception.filter";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
@@ -27,10 +28,7 @@ async function bootstrap() {
   app.setGlobalPrefix("api");
 
   // CORS configuration
-  app.enableCors({
-    origin: frontendUrl,
-    credentials: true,
-  });
+  configureHttpBoundary(app, frontendUrl);
 
   // Cookie parser
   app.use(cookieParser());

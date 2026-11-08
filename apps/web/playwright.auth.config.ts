@@ -6,6 +6,7 @@ export default defineConfig({
   testMatch: [
     "backend-auth.spec.ts",
     "backend-refresh.spec.ts",
+    "session-safety.spec.ts",
     "login-cooldown-state.spec.ts",
     "backend-sign-in.spec.ts",
     "oauth-issuer.spec.ts",
