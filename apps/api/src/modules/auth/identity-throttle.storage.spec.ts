@@ -46,14 +46,8 @@ describe("bounded identity throttle storage", () => {
     },
   );
   it("caps concurrent new-key admission without evicting existing budgets", async () => {
-    // Capacity fixture without allocating 50,000 timers. Admission uses the real Map.
     for (let i = 0; i < identityMaxKeys - 1; i++)
-      store.storage.set(`existing-${i}`, {
-        totalHits: new Map([["identity", 0]]),
-        expiresAt: Date.now() + 60000,
-        blockExpiresAt: 0,
-        isBlocked: false,
-      });
+      await consume(store, `existing-${i}`);
     const results = await Promise.allSettled(
       Array.from({ length: 10 }, (_, i) => consume(store, `new-${i}`)),
     );
@@ -63,7 +57,7 @@ describe("bounded identity throttle storage", () => {
         expect(result.reason).toMatchObject({ status: 503 });
     expect(store.storage.size).toBe(identityMaxKeys);
     await expect(consume(store, "existing-0")).resolves.toMatchObject({
-      totalHits: 1,
+      totalHits: 2,
     });
     jest.advanceTimersByTime(120000);
     expect(store.storage.size).toBe(0);
@@ -76,5 +70,14 @@ describe("bounded identity throttle storage", () => {
     for (let i = 0; i < 21; i++) await consume(store, "blocked");
     jest.advanceTimersByTime(120000);
     expect(store.storage.size).toBe(0);
+  });
+  it("reclaims expired capacity before admission even when no cleanup timer runs", async () => {
+    for (let i = 0; i < identityMaxKeys; i++) await consume(store, `key-${i}`);
+    jest.setSystemTime(Date.now() + 61000); // Deliberately do NOT run timer callbacks.
+    await expect(consume(store, "fresh")).resolves.toMatchObject({
+      isBlocked: false,
+      totalHits: 1,
+    });
+    expect(store.storage.size).toBe(1);
   });
 });

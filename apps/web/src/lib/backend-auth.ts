@@ -10,7 +10,7 @@ export class BackendAuthError extends Error {
   }
 }
 
-const authResponse = z.object({
+export const authResponse = z.object({
   user: z.object({
     id: z.string().min(1),
     email: z.string().email(),
@@ -49,7 +49,18 @@ export async function authenticateWithBackend(
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) {
-      if (response.status === 429) {
+      // A proxy/provider 429 is not evidence of a local login quota.
+      const body: unknown =
+        response.status === 429
+          ? await response.json().catch(() => null)
+          : null;
+      const locallyLimited =
+        response.status === 429 &&
+        body !== null &&
+        typeof body === "object" &&
+        "code" in body &&
+        body.code === "AUTH_RATE_LIMITED";
+      if (locallyLimited) {
         // Server-only diagnostic: never log credentials, Google tokens or response bodies.
         console.warn({
           event: "backend_auth_rate_limited",
@@ -59,12 +70,12 @@ export async function authenticateWithBackend(
         });
       }
       throw new BackendAuthError(
-        response.status === 429
+        locallyLimited
           ? "rate_limited"
           : response.status === 401 || response.status === 403
             ? "credentials"
             : "backend_unavailable",
-        response.status === 429
+        locallyLimited
           ? backendRetryAt(response.headers.get("Retry-After"))
           : undefined,
       );

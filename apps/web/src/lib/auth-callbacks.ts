@@ -1,60 +1,6 @@
+import { refreshAccessToken } from "./backend-refresh";
 import type { NextAuthConfig } from "next-auth";
 import { backendSignIn } from "./backend-sign-in";
-
-async function refreshAccessToken(
-  apiUrl: string,
-  token: {
-    accessToken?: string;
-    accessTokenExpires?: number;
-    refreshToken?: string;
-    role?: string;
-    sub?: string;
-    email?: string | null;
-    name?: string | null;
-  },
-) {
-  if (!token.refreshToken) {
-    return { ...token, error: "RefreshAccessTokenError" };
-  }
-
-  try {
-    const response = await fetch(`${apiUrl}/auth/refresh`, {
-      method: "POST",
-      signal: AbortSignal.timeout(10_000),
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        refreshToken: token.refreshToken,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error("Refresh failed");
-    }
-
-    const payload = (await response.json()) as {
-      user: { id: string; email: string; name: string; role: string };
-      accessToken: string;
-      refreshToken: string;
-      accessTokenExpiresAt: string;
-    };
-
-    return {
-      ...token,
-      sub: payload.user.id,
-      email: payload.user.email,
-      name: payload.user.name,
-      role: payload.user.role,
-      accessToken: payload.accessToken,
-      refreshToken: payload.refreshToken,
-      accessTokenExpires: new Date(payload.accessTokenExpiresAt).getTime(),
-      error: undefined,
-    };
-  } catch {
-    return { ...token, error: "RefreshAccessTokenError" };
-  }
-}
 
 export function backendAuthCallbacks(
   apiUrl: string,

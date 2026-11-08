@@ -1,3 +1,4 @@
+import { SafeExceptionFilter } from "../../common/errors/safe-exception.filter";
 import { backendSignIn } from "../../../../web/src/lib/backend-sign-in";
 import { INestApplication, Logger, ValidationPipe } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
@@ -55,6 +56,7 @@ describe("Actual auth route identity throttling over HTTP", () => {
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix("api");
+    app.useGlobalFilters(new SafeExceptionFilter());
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -128,6 +130,7 @@ describe("Actual auth route identity throttling over HTTP", () => {
         expect((await post(route, body("alice", i))).status).toBe(201);
       const limited = await post(route, body("alice", 21));
       expect(limited.status).toBe(429);
+      expect(await limited.json()).toMatchObject({ code: "AUTH_RATE_LIMITED" });
       expect(limited.headers.get("Retry-After")).toBeTruthy();
       for (let i = 0; i < 50; i++)
         expect((await post(route, body(`independent${i}`, 0))).status).toBe(

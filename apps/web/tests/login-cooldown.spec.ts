@@ -78,7 +78,7 @@ test("reload preserves deadline after 30 seconds and remains ready after expiry"
     await page.evaluate(() =>
       sessionStorage.getItem("antara.auth.rateLimitUntil"),
     ),
-  ).toBe(until);
+  ).toBeNull();
 });
 
 test("unavailable storage falls back to a page-local cooldown", async ({
@@ -120,7 +120,7 @@ test("credentials rate-limit response uses cooldown and creates no automatic ret
     .fill("fixture@example.invalid");
   await page.getByLabel("Password", { exact: true }).fill("fixture-password");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
-  await expect(page).toHaveURL(/\/login\/rate-limited$/);
+  await expect(page).toHaveURL(/\/login\/rate-limited(?:\?|$)/);
   await expect(
     page.getByRole("region", { name: "Too many login attempts" }),
   ).toHaveAttribute("aria-busy", "false");

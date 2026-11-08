@@ -123,4 +123,16 @@ describe("Google identity verification", () => {
       storage.onApplicationShutdown();
     }
   });
+  it("provider HTTP 429 is sanitized to 401, never emitted as a local auth limit", async () => {
+    jest
+      .mocked(OAuth2Client.prototype.getFederatedSignonCertsAsync)
+      .mockRejectedValue({
+        response: { status: 429 },
+        message: "private-provider-details",
+      });
+    await expect(service.verify(token())).rejects.toMatchObject({
+      status: 401,
+      message: "Authentication failed",
+    });
+  });
 });

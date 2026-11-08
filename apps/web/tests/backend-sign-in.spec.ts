@@ -20,7 +20,10 @@ for (const status of [401, 403, 429, 500, 502, 503]) {
   test(`Google backend ${status} selects cooldown only for 429`, async () => {
     const original = globalThis.fetch;
     try {
-      globalThis.fetch = async () => new Response("private-error", { status });
+      globalThis.fetch = async () =>
+        status === 429
+          ? Response.json({ code: "AUTH_RATE_LIMITED" }, { status })
+          : new Response("private-error", { status });
       const actor = user();
       if (status === 429) {
         expect(
@@ -93,7 +96,7 @@ test("missing issuer rejects at OAuth validation before the backend mapping", as
   try {
     globalThis.fetch = async () => {
       calls++;
-      return new Response(null, { status: 429 });
+      return Response.json({ code: "AUTH_RATE_LIMITED" }, { status: 429 });
     };
     const callback = async () => {
       validateAuthResponse(
@@ -183,7 +186,8 @@ test("a backend 429 cannot persist into the next OAuth attempt", async () => {
   try {
     globalThis.fetch = async () => {
       calls++;
-      if (calls === 1) return new Response(null, { status: 429 });
+      if (calls === 1)
+        return Response.json({ code: "AUTH_RATE_LIMITED" }, { status: 429 });
       return Response.json({
         user: {
           id: "db-id",
@@ -206,6 +210,23 @@ test("a backend 429 cannot persist into the next OAuth attempt", async () => {
       }),
     ).toBe(true);
     expect(calls).toBe(2);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("unmarked proxy/provider 429 is unavailable, not a login cooldown", async () => {
+  const original = globalThis.fetch;
+  try {
+    for (const body of [
+      "proxy unavailable",
+      JSON.stringify({ code: "PROVIDER_LIMIT" }),
+    ]) {
+      globalThis.fetch = async () => new Response(body, { status: 429 });
+      expect(await backendSignIn("http://localhost/api", user(), account)).toBe(
+        "/login/error?reason=service-unavailable",
+      );
+    }
   } finally {
     globalThis.fetch = original;
   }

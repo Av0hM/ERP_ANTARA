@@ -15,8 +15,13 @@ export function LoginCooldown({ retryAt }: { retryAt?: number }) {
   const [initialized, setInitialized] = useState(false);
   useEffect(() => {
     const blockedUntil = loginCooldownUntil(Date.now(), retryAt);
-    const update = () =>
+    const url = new URL("/login/rate-limited", window.location.origin);
+    url.searchParams.set("retryAt", String(blockedUntil));
+    window.history.replaceState(window.history.state, "", url);
+    const update = () => {
       setRemaining(Math.max(0, Math.ceil((blockedUntil - Date.now()) / 1000)));
+      if (blockedUntil <= Date.now()) clearExpiredLoginCooldown();
+    };
     update();
     setInitialized(true);
     const timer = window.setInterval(update, 1000);

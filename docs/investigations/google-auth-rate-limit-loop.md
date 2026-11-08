@@ -1,5 +1,7 @@
 # Google authentication rate-limit investigation
 
+Historical investigation at V2.5.5. See [the 2026-11-08 follow-up](auth-rate-limit-recovery.md) for the dependency patch, owned storage, real-timer evidence, and current error/cooldown behavior.
+
 ## Conclusion
 
 The reported production loop is **not reproduced by the checked-out source** under a quiet, single-request login. The production root cause and rejecting bucket cannot be established without the corresponding API `auth_rate_limited` log and deployed revision. Do not infer an identity bucket merely from the cooldown redirect: it means the web server received HTTP 429, potentially from a proxy or a different deployed limiter.

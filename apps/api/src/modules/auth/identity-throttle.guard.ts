@@ -1,3 +1,4 @@
+import { limiterProcessMetadata } from "./auth-limiter-diagnostics";
 import {
   CanActivate,
   ExecutionContext,
@@ -100,14 +101,18 @@ export class IdentityThrottleGuard implements CanActivate {
         event: "auth_rate_limited",
         operation,
         bucket: kind,
-        identifier: digest,
         limit,
         windowMs: 60000,
+        retryAfterSeconds: Math.max(1, result.timeToBlockExpire),
+        timeToExpire: result.timeToExpire,
+        timeToBlockExpire: result.timeToBlockExpire,
+        ...limiterProcessMetadata(),
       });
       res.setHeader("Retry-After", Math.max(1, result.timeToBlockExpire));
       throw new HttpException(
         {
           statusCode: 429,
+          code: "AUTH_RATE_LIMITED",
           message: "Too many authentication attempts",
           error: "Too Many Requests",
         },

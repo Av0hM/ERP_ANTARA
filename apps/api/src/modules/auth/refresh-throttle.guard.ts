@@ -1,9 +1,11 @@
+import { limiterProcessMetadata } from "./auth-limiter-diagnostics";
 import {
   CanActivate,
   ExecutionContext,
   HttpException,
   Inject,
   Injectable,
+  Logger,
 } from "@nestjs/common";
 import { InjectThrottlerStorage, ThrottlerStorage } from "@nestjs/throttler";
 import { PrismaClient } from "@prisma/client";
@@ -24,6 +26,7 @@ export const refreshLimits = {
  */
 @Injectable()
 export class RefreshThrottleGuard implements CanActivate {
+  private readonly logger = new Logger(RefreshThrottleGuard.name);
   private readonly keySecret = randomBytes(32);
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaClient,
@@ -83,10 +86,22 @@ export class RefreshThrottleGuard implements CanActivate {
       "refresh",
     );
     if (result.isBlocked) {
+      this.logger.warn({
+        event: "auth_rate_limited",
+        operation: "refresh",
+        bucket: kind,
+        limit,
+        windowMs: refreshLimits.ttl,
+        retryAfterSeconds: Math.max(1, result.timeToBlockExpire),
+        timeToExpire: result.timeToExpire,
+        timeToBlockExpire: result.timeToBlockExpire,
+        ...limiterProcessMetadata(),
+      });
       response.setHeader("Retry-After", Math.max(1, result.timeToBlockExpire));
       throw new HttpException(
         {
           statusCode: 429,
+          code: "AUTH_RATE_LIMITED",
           message: "Too many refresh attempts",
           error: "Too Many Requests",
         },

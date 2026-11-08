@@ -80,7 +80,10 @@ for (const [status, code] of [
   test(`backend ${status} reports ${code}`, async () => {
     const originalFetch = globalThis.fetch;
     try {
-      globalThis.fetch = async () => new Response(null, { status });
+      globalThis.fetch = async () =>
+        status === 429
+          ? Response.json({ code: "AUTH_RATE_LIMITED" }, { status })
+          : new Response(null, { status });
       await expect(
         authenticateWithBackend("http://localhost/api", "login", {
           email: "owner@dummy.local",
@@ -121,7 +124,7 @@ test("Google JWT exchange 429 identifies the exact endpoint without logging iden
     };
     globalThis.fetch = async (url) => {
       requested = url;
-      return new Response("private backend detail", { status: 429 });
+      return Response.json({ code: "AUTH_RATE_LIMITED" }, { status: 429 });
     };
     await expect(
       authenticateWithBackend("http://localhost/api", "google-callback", {

@@ -1,28 +1,85 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
-import { ThrottlerStorageService } from "@nestjs/throttler";
+import type { ThrottlerStorage } from "@nestjs/throttler";
 
 export const identityMaxKeys = 50_000;
+type RecordState = {
+  hits: number[];
+  expiresAt: number;
+  blockExpiresAt: number;
+};
 
-/** Dedicated admission bound for unauthenticated, attacker-selected keys.
- * Keep Nest's existing hit expiry/block semantics and idle sweeper. Never evict
- * live budgets to admit new identities (that would permit limit bypass).
- * Single-process only, like the existing ThrottlerStorageService deployment.
+/** Single-process sliding hit window with a fixed block deadline. Keys are already
+ * domain-separated HMACs. Admission never relies on a timer having fired.
+ * One startup timer reclaims idle memory; it is not involved in correctness.
  */
 @Injectable()
-export class IdentityThrottleStorage extends ThrottlerStorageService {
-  override async increment(
+export class IdentityThrottleStorage implements ThrottlerStorage {
+  private readonly records = new Map<string, RecordState>();
+  private readonly sweep = setInterval(() => this.cleanup(Date.now()), 60000);
+
+  constructor() {
+    this.sweep.unref();
+  }
+
+  // Read-only inspection for contract/security tests; never exposed over HTTP.
+  get storage(): ReadonlyMap<string, Readonly<RecordState>> {
+    return this.records;
+  }
+
+  private cleanup(now: number) {
+    for (const [key, record] of this.records) {
+      if (record.blockExpiresAt > now) continue;
+      if (record.hits.every((expiry) => expiry <= now))
+        this.records.delete(key);
+    }
+  }
+
+  async increment(
     key: string,
     ttl: number,
     limit: number,
     blockDuration: number,
-    throttlerName: string,
+    _throttlerName: string,
   ) {
-    // No await between admission and super.increment's synchronous mutation.
-    if (!this.storage.has(key) && this.storage.size >= identityMaxKeys) {
-      throw new ServiceUnavailableException(
-        "Authentication protection at capacity",
-      );
+    const now = Date.now();
+    let record = this.records.get(key);
+    if (!record) {
+      if (this.records.size >= identityMaxKeys) this.cleanup(now);
+      if (this.records.size >= identityMaxKeys) {
+        throw new ServiceUnavailableException(
+          "Authentication protection at capacity",
+        );
+      }
+      record = { hits: [], expiresAt: now + ttl, blockExpiresAt: 0 };
+      this.records.set(key, record);
     }
-    return super.increment(key, ttl, limit, blockDuration, throttlerName);
+    // Rejections are read-only. Neither hit count nor block deadline is extended.
+    if (record.blockExpiresAt > now) return this.result(record, now);
+    if (record.blockExpiresAt !== 0) {
+      record.hits = [];
+      record.blockExpiresAt = 0;
+    }
+    record.hits = record.hits.filter((expiry) => expiry > now);
+    if (record.expiresAt <= now) record.expiresAt = now + ttl;
+    record.hits.push(now + ttl);
+    if (record.hits.length > limit) record.blockExpiresAt = now + blockDuration;
+    return this.result(record, now);
+  }
+
+  private result(record: RecordState, now: number) {
+    return {
+      totalHits: record.hits.length,
+      timeToExpire: Math.max(0, Math.ceil((record.expiresAt - now) / 1000)),
+      isBlocked: record.blockExpiresAt > now,
+      timeToBlockExpire: Math.max(
+        0,
+        Math.ceil((record.blockExpiresAt - now) / 1000),
+      ),
+    };
+  }
+
+  onApplicationShutdown() {
+    clearInterval(this.sweep);
+    this.records.clear();
   }
 }

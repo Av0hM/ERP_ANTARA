@@ -61,6 +61,30 @@ describe("Identity throttling behind shared NextAuth egress", () => {
         event: "auth_rate_limited",
       }),
     );
+    const entry = jest.mocked(Logger.prototype.warn).mock.calls[0]![0];
+    expect(Object.keys(entry).sort()).toEqual(
+      [
+        "event",
+        "operation",
+        "bucket",
+        "limit",
+        "windowMs",
+        "retryAfterSeconds",
+        "timeToExpire",
+        "timeToBlockExpire",
+        "processUptimeSeconds",
+        "releaseSha",
+        "processBootId",
+      ].sort(),
+    );
+    expect(entry).toMatchObject({
+      limit: 20,
+      windowMs: 60000,
+      retryAfterSeconds: 60,
+      processBootId: expect.stringMatching(/^[a-f0-9-]{36}$/),
+      processUptimeSeconds: expect.any(Number),
+      releaseSha: expect.stringMatching(/^(unknown|[a-f0-9]{7,40})$/i),
+    });
     const state = JSON.stringify([...store.storage]);
     const logs = JSON.stringify(jest.mocked(Logger.prototype.warn).mock.calls);
     for (const value of ["alice", "@fixture.invalid", "127.0.0.1"]) {

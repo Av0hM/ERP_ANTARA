@@ -31,7 +31,8 @@
     "test:bootstrap": "PHASE1C_REQUIRE_DB=true jest --runInBand --config jest.config.js --runTestsByPath src/scripts/__tests__/phase1c.spec.ts src/scripts/__tests__/phase1c.integration.spec.ts",
     "test:storage": "STORAGE_REQUIRE_DB=true jest --runInBand --config jest.config.js --runTestsByPath src/modules/files/files.service.spec.ts src/common/storage/storage.providers.spec.ts src/modules/files/storage.integration.spec.ts src/modules/files/file-outputs.spec.ts",
     "test:ai": "AI_REQUIRE_DB=true jest --runInBand --config jest.config.js --runTestsByPath src/common/ai/ollama-ai.provider.spec.ts src/modules/ai/ai.controller.spec.ts src/modules/ai/ai.service.spec.ts src/modules/ai/ai-jobs.integration.spec.ts src/modules/ai/ai-queue.integration.spec.ts",
-    "verify:release": "ts-node src/scripts/verify-release.ts"
+    "verify:release": "ts-node src/scripts/verify-release.ts",
+    "test:auth:limiter-longevity": "AUTH_LIMITER_LONGEVITY=true jest --runInBand --config jest.config.js --runTestsByPath src/modules/auth/identity-throttle.longevity.spec.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1147.0",
@@ -45,7 +46,7 @@
     "@nestjs/platform-express": "^11.0.3",
     "@nestjs/platform-socket.io": "^11.0.3",
     "@nestjs/swagger": "^11.0.0",
-    "@nestjs/throttler": "^6.4.0",
+    "@nestjs/throttler": "6.7.1",
     "@nestjs/websockets": "^11.0.3",
     "@prisma/client": "^6.5.0",
     "@willsoto/nestjs-prometheus": "^6.1.1",
