@@ -9,7 +9,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3105",
     browserName: "chromium",
     launchOptions: {
-      executablePath: process.env.PHASE5_CHROMIUM_PATH || "/usr/bin/chromium",
+      executablePath: process.env.PHASE5_CHROMIUM_PATH,
     },
     trace: "retain-on-failure",
   },

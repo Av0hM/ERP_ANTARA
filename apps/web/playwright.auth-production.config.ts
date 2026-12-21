@@ -14,7 +14,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3111",
     launchOptions: {
-      executablePath: process.env.PHASE5_CHROMIUM_PATH || "/usr/bin/chromium",
+      executablePath: process.env.PHASE5_CHROMIUM_PATH,
     },
   },
   webServer: [

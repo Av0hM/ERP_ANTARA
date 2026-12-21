@@ -8,8 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc -p tsconfig.json --noEmit",
-    "test": "playwright test",
-    "test:shell": "playwright test --config playwright.shell.config.ts",
+    "test": "playwright test && playwright test --config playwright.auth-production.config.ts && npm run test:shell",
+    "test:shell": "NEXT_PUBLIC_API_URL=http://127.0.0.1:4105/api API_URL=http://127.0.0.1:4105/api npm run build && playwright test --config playwright.shell.config.ts",
     "test:release": "playwright test --config playwright.release.config.ts"
   },
   "dependencies": {
@@ -40,7 +40,8 @@
     "postcss": "^8.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "recharts": "^2.15.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
     "socket.io-client": "^4.8.1",
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",

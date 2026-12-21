@@ -3,6 +3,8 @@ import { Test } from "@nestjs/testing";
 import { configureHttpBoundary } from "./configure-http-boundary";
 import { normalizeReleaseSha, releaseSha } from "./release-metadata";
 
+const env = (values: Record<string, string>) => values as NodeJS.ProcessEnv;
+
 @Controller("auth")
 class FixtureController {
   @Get("me")
@@ -78,16 +80,18 @@ describe("bootstrap CORS and release metadata", () => {
 
 it("release metadata prefers RELEASE_SHA, normalizes and never echoes arbitrary values", () => {
   expect(
-    normalizeReleaseSha({
+    normalizeReleaseSha(env({
       RELEASE_SHA: "ABCDEF1234567",
       RENDER_GIT_COMMIT: "123456789",
-    }),
+    })),
   ).toBe("abcdef12");
-  expect(normalizeReleaseSha({ RENDER_GIT_COMMIT: "123456789" })).toBe(
+  expect(normalizeReleaseSha(env({ RENDER_GIT_COMMIT: "123456789" }))).toBe(
     "12345678",
   );
-  expect(normalizeReleaseSha({})).toBe("unknown");
-  expect(normalizeReleaseSha({ RELEASE_SHA: "private-value\r\nheader" })).toBe(
+  expect(normalizeReleaseSha(env({}))).toBe("unknown");
+  expect(
+    normalizeReleaseSha(env({ RELEASE_SHA: "private-value\r\nheader" })),
+  ).toBe(
     "unknown",
   );
 });

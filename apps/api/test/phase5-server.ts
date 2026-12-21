@@ -374,7 +374,8 @@ async function main() {
   process.on("SIGINT", () => void stop());
   process.on("SIGTERM", () => void stop());
 }
-main().catch(() => {
-  console.error("Local shell fixture failed");
+main().catch((error) => {
+  console.error("Local shell fixture failed", error);
+  console.error(error?.stderr?.toString());
   process.exitCode = 1;
 });
