@@ -1,4 +1,5 @@
 import { fixtureCore } from "../../../test/authorization.fixture";
+import { Logger, ServiceUnavailableException } from "@nestjs/common";
 import { CalendarService } from "./calendar.service";
 
 describe("CalendarService", () => {
@@ -81,5 +82,32 @@ describe("CalendarService", () => {
         }),
       }),
     );
+  });
+
+  it("logs a google failure and saves no event", async () => {
+    const log = jest.spyOn(Logger.prototype, "error").mockImplementation();
+    googleIntegration.isCalendarConfigured.mockReturnValue(true);
+    googleIntegration.createCalendarEvent.mockRejectedValue(
+      new Error("Google Calendar create failed: 404"),
+    );
+    prisma.subsystem.findUniqueOrThrow.mockResolvedValue({ name: "Payload" });
+
+    await expect(
+      service.create(
+        {
+          title: "Review",
+          startsAt: "2026-12-22T10:00:00.000Z",
+          endsAt: "2026-12-22T11:00:00.000Z",
+          subsystemId: "payload",
+        },
+        "owner",
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(prisma.calendarEvent.create).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith(
+      "Google Calendar sync failed: Google Calendar create failed: 404",
+    );
+    log.mockRestore();
   });
 });

@@ -35,11 +35,11 @@ export class GoogleIntegrationService {
   constructor(private readonly configService: ConfigService) {}
 
   isCalendarConfigured() {
-    return Boolean(
-      this.getGoogleCalendarId() &&
-      this.getServiceAccountEmail() &&
+    return [
+      this.getGoogleCalendarId(),
+      this.getServiceAccountEmail(),
       this.getPrivateKey(),
-    );
+    ].every((value) => !!value?.trim() && value.trim() !== "replace-me");
   }
 
   async createCalendarEvent(input: GoogleEventInput) {

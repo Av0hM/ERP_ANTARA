@@ -63,7 +63,10 @@ export class CalendarService {
         });
         if (!event?.id) throw new Error("Missing provider event ID");
         externalRef = event.id;
-      } catch {
+      } catch (error) {
+        this.logger.error(
+          `Google Calendar sync failed: ${error instanceof Error ? error.message : "unknown"}`,
+        );
         throw new ServiceUnavailableException({
           code: "CALENDAR_PROVIDER_UNAVAILABLE",
           message: "Calendar integration unavailable; event was not saved",
