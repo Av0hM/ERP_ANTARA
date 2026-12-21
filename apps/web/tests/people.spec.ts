@@ -4,6 +4,7 @@ const origin = "http://127.0.0.1:4105/api";
 const password = "People#Browser123";
 // This flow provisions and signs in three separate real accounts using production password hashing.
 test.setTimeout(90_000);
+test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 async function login(
   page: Page,
   email = "owner@shell.invalid",

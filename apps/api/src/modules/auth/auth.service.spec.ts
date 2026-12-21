@@ -105,7 +105,7 @@ describe("Auth contract safety", () => {
   it("dummy seeded accounts cannot authenticate in production even with allowlist flag", () => {
     const original = process.env.NODE_ENV;
     try {
-      process.env.NODE_ENV = "production";
+      (process.env as Record<string, string | undefined>).NODE_ENV = "production";
       expect(
         accountCanAuthenticate({
           isActive: true,
@@ -114,7 +114,7 @@ describe("Auth contract safety", () => {
         }),
       ).toBe(false);
     } finally {
-      process.env.NODE_ENV = original;
+      (process.env as Record<string, string | undefined>).NODE_ENV = original;
     }
   });
 });

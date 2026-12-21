@@ -2,7 +2,13 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  testIgnore: "shell.spec.ts", // Dedicated real-backend shell fixture/config.
+  // These need the servers started by their dedicated configs.
+  testIgnore: [
+    "shell.spec.ts",
+    "people.spec.ts",
+    "auth-route-production.spec.ts",
+    "refresh-session-production.spec.ts",
+  ],
   webServer: {
     command: "node ../../scripts/start-web-e2e.mjs",
     url: "http://localhost:3100",

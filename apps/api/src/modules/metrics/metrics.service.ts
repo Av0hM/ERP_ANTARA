@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
-import { Counter, Gauge, Histogram, Registry, LabelValues, Registry as PromRegistry } from "prom-client";
+import { Counter, Gauge, Histogram, Registry, LabelValues, Registry as PromRegistry } from "@prometheus-io/client";
 
 @Injectable()
 export class MetricsService implements OnModuleInit {
@@ -18,7 +18,7 @@ export class MetricsService implements OnModuleInit {
     this.registry.setDefaultLabels({ app: "antara-erp-api" });
 
     // Default Node.js metrics
-    const collectDefaultMetrics = require("prom-client").collectDefaultMetrics;
+    const collectDefaultMetrics = require("@prometheus-io/client").collectDefaultMetrics;
     collectDefaultMetrics({ register: this.registry, prefix: "antara_" });
 
     // Custom metrics

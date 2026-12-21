@@ -16,7 +16,7 @@ describe("dummy login allowlist", () => {
     mkdirSync(join(root, "apps/api/prisma"), { recursive: true });
     writeFileSync(join(root, "apps/api/prisma/schema.prisma"), "");
     jest.spyOn(process, "cwd").mockReturnValue(root);
-    process.env.NODE_ENV = "test";
+    (process.env as Record<string, string | undefined>).NODE_ENV = "test";
     process.env.ENFORCE_DUMMY_ALLOWLIST = "true";
   });
   afterEach(() => {
@@ -47,7 +47,7 @@ describe("dummy login allowlist", () => {
     expect(dummyLoginAllowed(dummy)).toBe(true);
   });
   it("cannot activate in production", () => {
-    process.env.NODE_ENV = "production";
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
     expect(dummyLoginAllowed(dummy)).toBe(true);
   });
 });
