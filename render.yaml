@@ -79,7 +79,7 @@ services:
 
       # --- File storage: Drive (documents, reports) + S3/R2 (everything else) ---
       - key: STORAGE_DRIVE_ENABLED
-        value: "true"
+        value: "false"
 
       - key: STORAGE_S3_ENABLED
         value: "true"

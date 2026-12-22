@@ -24,8 +24,6 @@ export interface StorageProvider {
     cursor?: string,
   ): Promise<{ objects: StorageObject[]; cursor?: string }>;
 }
-export function providerFor(category: FileCategory): StorageProviderKind {
-  return category === "DOCUMENT" || category === "MEETING_REPORT"
-    ? "DRIVE"
-    : "S3";
+export function providerFor(_category: FileCategory): StorageProviderKind {
+  return "S3";
 }

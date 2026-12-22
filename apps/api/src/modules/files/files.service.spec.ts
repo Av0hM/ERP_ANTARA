@@ -13,8 +13,8 @@ import { ConfigService } from "@nestjs/config";
 
 describe("Phase 6 storage foundation", () => {
   it.each([
-    ["DOCUMENT", "DRIVE"],
-    ["MEETING_REPORT", "DRIVE"],
+    ["DOCUMENT", "S3"],
+    ["MEETING_REPORT", "S3"],
     ["CAD", "S3"],
     ["IMAGE", "S3"],
     ["EXPORT", "S3"],
@@ -108,14 +108,14 @@ describe("Phase 6 storage foundation", () => {
     const file = await f.service.create(crafted, "owner");
     expect(file.sizeBytes).toBe(12);
     expect(file.uploadedById).toBe("owner");
-    expect(file.provider).toBe("DRIVE");
+    expect(file.provider).toBe("S3");
     expect(file).not.toHaveProperty("objectKey");
     expect(file).not.toHaveProperty("storageUrl");
     expect(f.db.auditLog.create).toHaveBeenCalled();
   });
   it("provider failure creates no metadata", async () => {
     const f = await setup();
-    jest.mocked(f.drive.put).mockRejectedValueOnce(new Error("secret"));
+    jest.mocked(f.s3.put).mockRejectedValueOnce(new Error("secret"));
     await expect(f.service.create(input, "owner")).rejects.toThrow(
       "Storage operation failed",
     );
@@ -124,11 +124,11 @@ describe("Phase 6 storage foundation", () => {
   it("DB failure compensates and cleanup failure cannot become success", async () => {
     const f = await setup();
     f.attachment.create.mockRejectedValue(new Error("db unavailable"));
-    jest.mocked(f.drive.remove).mockRejectedValue(new Error("cleanup failure"));
+    jest.mocked(f.s3.remove).mockRejectedValue(new Error("cleanup failure"));
     await expect(f.service.create(input, "owner")).rejects.toThrow(
       "db unavailable",
     );
-    expect(f.drive.remove).toHaveBeenCalled();
+    expect(f.s3.remove).toHaveBeenCalled();
   });
   it("oversized compatibility payload is rejected", async () => {
     const f = await setup();
@@ -138,7 +138,7 @@ describe("Phase 6 storage foundation", () => {
         "owner",
       ),
     ).rejects.toThrow("multipart");
-    expect(f.drive.put).not.toHaveBeenCalled();
+    expect(f.s3.put).not.toHaveBeenCalled();
   });
   it("missing content cannot create a fake file", async () => {
     const f = await setup();

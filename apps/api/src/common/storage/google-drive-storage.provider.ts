@@ -65,8 +65,22 @@ export class GoogleDriveStorageProvider implements StorageProvider {
       !start.ok ||
       !location ||
       new URL(location).origin !== "https://www.googleapis.com"
-    )
-      throw new Error("Drive upload initiation failed");
+    ) {
+      let reason = "";
+      if (!start.ok) {
+        try {
+          const body = (await start.json()) as {
+            error?: { status?: string; errors?: { reason?: string }[] };
+          };
+          reason = body.error?.errors?.[0]?.reason ?? body.error?.status ?? "";
+        } catch {
+          // ignore unreadable bodies
+        }
+      }
+      throw new Error(
+        `Drive upload initiation failed: HTTP ${start.status}${reason ? ` (${reason})` : ""}`,
+      );
+    }
     const response = await fetch(location, {
       method: "PUT",
       headers: {
