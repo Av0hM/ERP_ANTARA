@@ -1,5 +1,6 @@
 "use client";
 import { useShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
 import { DashboardLive } from "@/components/dashboard/dashboard-live";
 import { SubsystemHealthClient } from "../subsystems/[slug]/SubsystemHealthClient";
 export default function DashboardPage() {
@@ -17,24 +18,24 @@ export default function DashboardPage() {
   if (current.view === "EMPTY")
     return (
       <main>
-        <h1 className="text-2xl">{current.label}</h1>
-        <p className="mt-4">
-          No administrative subsystem access. Ask an OWNER to review your
-          memberships.
-        </p>
+        <PageHeader
+          eyebrow="Dashboard"
+          title={current.label}
+          description="No administrative subsystem access. Ask an OWNER to review your memberships."
+        />
       </main>
     );
   return (
     <main className="space-y-6">
-      <section className="section-dark rounded-2xl p-6">
-        <p className="text-sm text-muted">Welcome, {data.user.name}</p>
-        <h1 className="mt-2 text-3xl font-semibold">{current.label}</h1>
-        <p className="mt-2 text-muted">
-          {current.canManage
+      <PageHeader
+        eyebrow="Dashboard"
+        title={current.label}
+        description={
+          current.canManage
             ? "Authorized operational overview"
-            : "Your assigned work and personal progress"}
-        </p>
-      </section>
+            : "Your assigned work and personal progress"
+        }
+      />
       <DashboardLive />
     </main>
   );

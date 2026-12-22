@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import React from "react";
 import { Brand } from "./brand";
 import { useShell } from "./app-shell";
 import { visibleNavLinks } from "@/lib/nav-links";
@@ -29,9 +30,12 @@ export function Sidebar() {
   };
   const { data } = useShell();
 
+  const links = visibleNavLinks(data);
+  const groups = [...new Set(links.map((link) => link.group))];
+
   return (
     <aside
-      className={`glass-panel hidden shrink-0 min-h-[calc(100vh-3rem)] flex-col rounded-[1.6rem] lg:flex ${collapsed ? "w-20 p-2" : "w-72 p-5"}`}
+      className={`glass-panel hidden shrink-0 h-screen flex-col rounded-none lg:flex ${collapsed ? "w-20 p-2" : "w-72 p-5"} ${!collapsed ? "overflow-y-auto" : ""}`}
     >
       <button
         type="button"
@@ -50,31 +54,43 @@ export function Sidebar() {
         <Brand compact={collapsed} />
       </div>
 
-      <nav aria-label="Main navigation" className="space-y-2">
-        {visibleNavLinks(data).map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            title={collapsed ? label : undefined}
-            aria-label={label}
-            data-transition="true"
-            aria-current={
-              pathname === href || pathname.startsWith(`${href}/`)
-                ? "page"
-                : undefined
-            }
-            className={`flex items-center gap-3 rounded-[1.25rem] border px-4 py-3 text-sm transition ${
-              pathname === href || pathname.startsWith(`${href}/`)
-                ? "border-saffron/40 bg-saffron/10 text-text shadow-glass"
-                : "border-transparent text-muted hover:border-steel/30 hover:bg-white/5 hover:text-text"
-            }`}
-          >
-            <span className="relative">
-              <Icon className="size-4" />
-            </span>
-            <span className={collapsed ? "sr-only" : undefined}>{label}</span>
-          </Link>
-        ))}
+      <nav aria-label="Main navigation" className="space-y-1 flex-1 min-h-0">
+        {groups.map((group, groupIndex) => {
+          const groupLinks = links.filter((link) => link.group === group);
+          return (
+            <React.Fragment key={group}>
+              <h2
+                className={`px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-muted ${collapsed ? "border-b border-steel/20" : ""}`}
+              >
+                {group}
+              </h2>
+              {groupLinks.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  title={collapsed ? label : undefined}
+                  aria-label={label}
+                  data-transition="true"
+                  aria-current={
+                    pathname === href || pathname.startsWith(`${href}/`)
+                      ? "page"
+                      : undefined
+                  }
+                  className={`flex items-center gap-3 rounded-[1.25rem] border px-4 py-3 text-sm transition ${
+                    pathname === href || pathname.startsWith(`${href}/`)
+                      ? "border-saffron/40 bg-saffron/10 text-text shadow-glass"
+                      : "border-transparent text-muted hover:border-steel/30 hover:bg-white/5 hover:text-text"
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon className="size-4" />
+                  </span>
+                  <span className={collapsed ? "sr-only" : undefined}>{label}</span>
+                </Link>
+              ))}
+            </React.Fragment>
+          );
+        })}
       </nav>
     </aside>
   );

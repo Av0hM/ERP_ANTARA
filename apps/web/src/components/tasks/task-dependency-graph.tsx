@@ -17,6 +17,7 @@ import {
   NodeTypes,
   XYPosition,
 } from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
 import { TaskStatus, TaskPriority } from "@antara/contracts";
 import { AlertTriangle, GitBranch } from "lucide-react";
 
@@ -154,27 +155,102 @@ interface DependencyGraphProps {
     to: string;
     type: "blocks" | "relates";
   }>;
+  criticalPath?: string[];
   onNodeClick?: (nodeId: string) => void;
   className?: string;
 }
 
-export function DependencyGraph({
+/** Compute dependency depth for each node using Kahn's algorithm.
+ *  Nodes with no incoming dependencies get depth 0.
+ *  Each node's depth = max(depth of its dependencies) + 1.
+ *  Nodes in cycles are assigned depth 0 (cycle-safe).
+ */
+function computeDepths(
+  nodeIds: string[],
+  edges: Array<{ from: string; to: string }>,
+): Map<string, number> {
+  const depths = new Map<string, number>();
+  const inDegree = new Map<string, number>();
+  const adj = new Map<string, string[]>();
+
+  for (const id of nodeIds) {
+    inDegree.set(id, 0);
+    adj.set(id, []);
+    depths.set(id, 0);
+  }
+
+  for (const { from, to } of edges) {
+    adj.get(from)?.push(to);
+    inDegree.set(to, (inDegree.get(to) ?? 0) + 1);
+  }
+
+  const queue: string[] = [];
+  for (const [id, deg] of inDegree) {
+    if (deg === 0) queue.push(id);
+  }
+
+  while (queue.length > 0) {
+    const node = queue.shift()!;
+    const nodeDepth = depths.get(node) ?? 0;
+
+    for (const neighbor of adj.get(node) ?? []) {
+      depths.set(neighbor, Math.max(depths.get(neighbor) ?? 0, nodeDepth + 1));
+      const newDeg = (inDegree.get(neighbor) ?? 1) - 1;
+      inDegree.set(neighbor, newDeg);
+      if (newDeg === 0) queue.push(neighbor);
+    }
+  }
+
+  return depths;
+}
+
+function DependencyGraphInner({
   nodes: nodeData,
   edges: edgeData,
+  criticalPath,
   onNodeClick,
   className,
 }: DependencyGraphProps) {
   const { fitView } = useReactFlow();
 
+  const nodeIds = nodeData.map((n) => n.id);
+  const depths = computeDepths(nodeIds, edgeData);
+
+  // Group nodes by depth for left-to-right layering
+  const byDepth = new Map<number, (typeof nodeData)[number][]>();
+  for (const node of nodeData) {
+    const d = depths.get(node.id) ?? 0;
+    const existing = byDepth.get(d) ?? [];
+    existing.push(node);
+    byDepth.set(d, existing);
+  }
+
+  const LAYER_WIDTH = 320;
+  const LAYER_HEIGHT = 220;
+
   const initialNodes = useMemo<Node[]>(
-    () =>
-      nodeData.map((n, index) => ({
-        id: n.id,
-        type: "taskNode",
-        position: { x: (index % 3) * 280, y: Math.floor(index / 3) * 200 } as XYPosition,
-        data: n,
-      })),
-    [nodeData],
+    () => {
+      const nodes: Node[] = [];
+      const sortedDepths = [...byDepth.keys()].sort((a, b) => a - b);
+      for (const depth of sortedDepths) {
+        const layerNodes = byDepth.get(depth) ?? [];
+        for (let i = 0; i < layerNodes.length; i++) {
+          const n = layerNodes[i];
+          if (!n) continue;
+          nodes.push({
+            id: n.id,
+            type: "taskNode",
+            position: {
+              x: depth * LAYER_WIDTH,
+              y: i * LAYER_HEIGHT,
+            } as XYPosition,
+            data: n,
+          });
+        }
+      }
+      return nodes;
+    },
+    [nodeData, byDepth, depths],
   );
 
   const initialEdges = useMemo<Edge[]>(
@@ -197,12 +273,9 @@ export function DependencyGraph({
     [edgeData],
   );
 
-  const onConnect = useCallback(
-    (connection: Connection) => {
-      console.log("Connection attempted:", connection);
-    },
-    [],
-  );
+  const onConnect = useCallback(() => {
+    // Intentionally no-op: graph is read-only.
+  }, []);
 
   const onNodeClickHandler = useCallback(
     (event: React.MouseEvent, node: Node) => {
@@ -214,7 +287,7 @@ export function DependencyGraph({
 
   return (
     <ReactFlowProvider>
-      <div className={cn("w-full h-[500px]", className)}>
+      <div className={cn("w-full h-[600px]", className)}>
         <ReactFlow
           nodes={initialNodes}
           edges={initialEdges}
@@ -223,6 +296,7 @@ export function DependencyGraph({
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           fitView
+          nodesConnectable={false}
           onlyRenderVisibleElements
           minZoom={0.3}
           maxZoom={2}
@@ -231,13 +305,32 @@ export function DependencyGraph({
           <Controls position="top-left" />
           <MiniMap
             position="bottom-right"
-            nodeColor={(node) => (node.data.isCriticalPath ? "#c9782b" : "#3b82f6")}
+            nodeColor={(node) => {
+              const data = node.data as DependencyGraphNodeData;
+              return data.isCriticalPath ? "#c9782b" : "#3b82f6";
+            }}
             maskColor="rgba(15, 17, 21, 0.8)"
           />
         </ReactFlow>
       </div>
     </ReactFlowProvider>
   );
+}
+
+export function DependencyGraph({
+  nodes: nodeData,
+  edges: edgeData,
+  criticalPath,
+  onNodeClick,
+  className,
+}: DependencyGraphProps) {
+  return <DependencyGraphInner
+    nodes={nodeData}
+    edges={edgeData}
+    criticalPath={criticalPath}
+    onNodeClick={onNodeClick}
+    className={className}
+  />;
 }
 
 interface LegendProps {

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { MessageSquare, RadioTower, Send, Workflow } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MessageSquare, RadioTower, Send, Workflow, X } from "lucide-react";
 import { TaskStatus } from "@antara/contracts";
 
 import { useActorProfile } from "@/hooks/use-actor-profile";
@@ -31,6 +31,7 @@ type TaskDetailPanelProps = {
   onCommentSubmit: (taskId: string, content: string) => Promise<unknown>;
   onTyping: (taskId: string) => void;
   isMutating: boolean;
+  draftsRef: React.RefObject<Map<string, string>>;
 };
 
 export function TaskDetailPanel({
@@ -40,13 +41,31 @@ export function TaskDetailPanel({
   onCommentSubmit,
   onTyping,
   isMutating,
+  draftsRef,
 }: TaskDetailPanelProps) {
   const actor = useActorProfile();
   const [comment, setComment] = useState("");
+  const [draftTaskId, setDraftTaskId] = useState<string | undefined>(undefined);
   const { data: memberData = [] } = useMemberCatalog();
   const reassignTask = useReassignTask();
   const { data: subsystems = [] } = useSubsystemCatalog();
   const subsystem = subsystems.find((entry) => entry.id === task?.subsystemId);
+
+  // Load persisted draft when the drawer opens on a task
+  useEffect(() => {
+    const targetId = task?.id;
+    if (targetId && targetId !== draftTaskId) {
+      setDraftTaskId(targetId);
+      setComment(draftsRef.current.get(targetId) ?? "");
+    }
+  }, [task?.id, draftTaskId, draftsRef]);
+
+  // Persist draft whenever comment changes
+  useEffect(() => {
+    if (task?.id && comment !== (draftsRef.current.get(task.id) ?? "")) {
+      draftsRef.current.set(task.id, comment);
+    }
+  }, [comment, task?.id, draftsRef]);
 
   if (!task) {
     return (
@@ -220,6 +239,7 @@ export function TaskDetailPanel({
             try {
               await onCommentSubmit(task.id, submitted.trim());
               setComment((current) => (current === submitted ? "" : current));
+              if (task.id) draftsRef.current.delete(task.id);
             } catch {
               // Mutation reports the failure; retain the unsaved text.
             }

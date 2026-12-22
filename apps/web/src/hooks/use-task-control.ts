@@ -290,6 +290,7 @@ export function useTaskControl(initialTasks: TaskRecord[]) {
           month: "short",
           day: "numeric",
         }),
+        deadlineAt: variables.deadline,
         assignedToId: variables.assignedToId,
         assignedById: actor!.id,
         subsystemId: variables.subsystemId,

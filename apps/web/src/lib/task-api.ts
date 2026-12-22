@@ -1,5 +1,5 @@
 import { apiFetch, apiJson, checkApiResponse } from "./http-error";
-import { TaskCard, TaskStatus } from "@antara/contracts";
+import { TaskCard, TaskPriority, TaskStatus } from "@antara/contracts";
 
 import {
   ActivityFeedRecord,
@@ -18,6 +18,7 @@ type ApiTask = {
   priority: TaskCard["priority"];
   status: TaskCard["status"];
   deadline: string;
+  deadlineAt?: string;
   estimatedHours: number | string;
   tags: string[];
   dependencyIds?: string[];
@@ -58,6 +59,7 @@ function mapTask(task: ApiTask): TaskRecord {
       month: "short",
       day: "numeric",
     }),
+    deadlineAt: task.deadlineAt ?? task.deadline,
     assignedToId: task.assignedTo?.id ?? task.assignedToId ?? undefined,
     assignedById: task.assignedBy?.id ?? task.assignedById ?? undefined,
     subsystemId: task.subsystem?.id ?? task.subsystemId,
@@ -219,4 +221,43 @@ export async function updateTaskAssignee(
     },
     accessToken,
   );
+}
+
+export interface DependencyGraphNode {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  subsystem: string;
+  assignee: { id: string; name: string } | null;
+  isCriticalPath: boolean;
+}
+
+export interface DependencyGraphEdge {
+  from: string;
+  to: string;
+  type: "blocks" | "relates";
+}
+
+export interface DependencyGraphResponse {
+  nodes: DependencyGraphNode[];
+  edges: DependencyGraphEdge[];
+  criticalPath: string[];
+}
+
+export async function fetchDependencyGraph(
+  accessToken?: string,
+  subsystemId?: string,
+): Promise<DependencyGraphResponse> {
+  const url = new URL("/tasks/dependency-graph", baseUrl);
+  if (subsystemId) url.searchParams.set("subsystemId", subsystemId);
+  try {
+    return await request<DependencyGraphResponse>(
+      url.pathname + url.search,
+      undefined,
+      accessToken,
+    );
+  } catch (error) {
+    throw error;
+  }
 }

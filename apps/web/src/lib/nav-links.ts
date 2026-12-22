@@ -3,7 +3,9 @@ import {
   Bell,
   CalendarRange,
   FileText,
+  Gavel,
   LayoutDashboard,
+  LayoutGrid,
   Network,
   Paperclip,
   RadioTower,
@@ -11,19 +13,22 @@ import {
   Users,
 } from "lucide-react";
 import type { UiContext } from "@antara/contracts";
+
+export type NavGroup = "Home" | "Work" | "Engineering" | "Team";
+
 export const navLinks = [
-  { href: "/people", label: "People", icon: Users },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/tasks", label: "Mission Tasks", icon: RadioTower },
-  { href: "/subsystems", label: "Subsystems", icon: Network },
-  { href: "/calendar", label: "Calendar / Meetings", icon: CalendarRange },
-  { href: "/worklogs", label: "Worklogs", icon: ScrollText },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/decisions", label: "Decisions", icon: FileText },
-  { href: "/resources", label: "Resources", icon: Users },
-  { href: "/files", label: "Files", icon: Paperclip },
-  { href: "/reports", label: "Reports", icon: FileText },
-  { href: "/notifications", label: "Notifications", icon: Bell },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Home" },
+  { href: "/notifications", label: "Notifications", icon: Bell, group: "Home" },
+  { href: "/tasks", label: "Mission Tasks", icon: RadioTower, group: "Work" },
+  { href: "/calendar", label: "Calendar / Meetings", icon: CalendarRange, group: "Work" },
+  { href: "/worklogs", label: "Worklogs", icon: ScrollText, group: "Work" },
+  { href: "/files", label: "Files", icon: Paperclip, group: "Work" },
+  { href: "/subsystems", label: "Subsystems", icon: Network, group: "Engineering" },
+  { href: "/decisions", label: "Decisions", icon: Gavel, group: "Engineering" },
+  { href: "/analytics", label: "Analytics", icon: BarChart3, group: "Engineering" },
+  { href: "/reports", label: "Reports", icon: FileText, group: "Engineering" },
+  { href: "/people", label: "People", icon: Users, group: "Team" },
+  { href: "/resources", label: "Resources", icon: LayoutGrid, group: "Team" },
 ];
 export function visibleNavLinks(data: UiContext) {
   return navLinks.filter(

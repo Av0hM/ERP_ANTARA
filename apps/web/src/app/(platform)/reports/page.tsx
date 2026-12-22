@@ -2,6 +2,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useActorProfile } from "@/hooks/use-actor-profile";
 import { useShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 import { fetchHandoff } from "@/lib/operations-api";
 export default function ReportsPage() {
   const actor = useActorProfile();
@@ -14,11 +16,19 @@ export default function ReportsPage() {
   });
   return (
     <main className="space-y-4">
-      <h1 className="text-3xl font-semibold">Handoff report</h1>
+      <PageHeader
+        eyebrow="Reports"
+        title="Handoff report"
+      />
       {!permitted ? (
-        <p>This context does not provide administrative reports.</p>
+        <p className="mt-4">
+          This context does not provide administrative reports.
+        </p>
       ) : report.isLoading ? (
-        <p role="status">Loading report…</p>
+        <div role="status" className="mt-4" aria-label="Loading report">
+          <Skeleton className="h-8 w-48" />
+          <span className="sr-only">Loading report…</span>
+        </div>
       ) : report.isError ? (
         <p role="alert">{report.error.message}</p>
       ) : (
