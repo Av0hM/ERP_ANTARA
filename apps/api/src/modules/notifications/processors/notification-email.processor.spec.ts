@@ -70,4 +70,14 @@ describe("notification delivery privacy", () => {
     expect(await processor.process(job())).toBe(false);
     expect(send).not.toHaveBeenCalled();
   });
+  it("rejects with EMAIL_DELIVERY_FAILED when resend returns an error object", async () => {
+    findFirst.mockResolvedValue({ user: { email: "current@example.invalid" } });
+    send.mockResolvedValue({
+      data: null,
+      error: { name: "validation_error", message: "domain not verified" },
+    });
+    await expect(processor.process(job())).rejects.toThrow(
+      "EMAIL_DELIVERY_FAILED",
+    );
+  });
 });

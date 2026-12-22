@@ -71,7 +71,12 @@ export class InvitationEmailProcessor extends WorkerHost {
         subject: "You're invited to Project ANTARA ERP",
         html: `<h1>You're invited to Project ANTARA ERP</h1><p>Access:</p><pre>${escapeHtml(access)}</pre><p><a href="${escapeHtml(invitationUrl)}">Accept invitation</a></p><p>This invitation expires on ${escapeHtml(new Date(data.expiresAt).toISOString())}.</p><p>If you were not expecting this invitation, you can ignore this email.</p>`,
       });
-      if (result.error) throw new Error("Delivery rejected");
+      if (result.error) {
+        console.error(
+          `INVITATION_EMAIL_DELIVERY_FAILED: ${result.error.name}: ${result.error.message}`,
+        );
+        throw new Error("Delivery rejected");
+      }
       return true;
     } catch {
       throw new Error("EMAIL_DELIVERY_FAILED");

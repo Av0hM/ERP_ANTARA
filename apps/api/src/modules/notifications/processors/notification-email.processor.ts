@@ -58,15 +58,22 @@ export class NotificationEmailProcessor extends WorkerHost {
     const { title, body } = genericNotification;
 
     try {
-      await this.resend.emails.send({
+      const result = await this.resend.emails.send({
         from: this.fromEmail,
         to: email,
         subject: title,
         html: this.renderEmailTemplate(title, body),
       });
+      if (result?.error) {
+        console.error(
+          `NOTIFICATION_EMAIL_DELIVERY_FAILED: ${result.error.name}: ${result.error.message}`,
+        );
+        throw new Error("EMAIL_DELIVERY_FAILED");
+      }
       return true;
     } catch (error) {
-      console.error("NOTIFICATION_EMAIL_DELIVERY_FAILED");
+      if (!(error instanceof Error && error.message === "EMAIL_DELIVERY_FAILED"))
+        console.error("NOTIFICATION_EMAIL_DELIVERY_FAILED");
       throw new Error("EMAIL_DELIVERY_FAILED");
     }
   }

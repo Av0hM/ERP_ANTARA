@@ -19,6 +19,17 @@ describe("safe unexpected errors", () => {
     expect(JSON.stringify([json.mock.calls, log.mock.calls])).not.toMatch(
       /postgresql|private|secret|internal-host/,
     );
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    expect(JSON.stringify(log.mock.calls)).not.toContain(
+      "postgresql://",
+    );
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: "REQUEST_FAILED",
+        status: 500,
+        errorName: "Error",
+      }),
+    );
     expect(json).toHaveBeenCalledWith(
       expect.objectContaining({ code: "REQUEST_FAILED" }),
     );

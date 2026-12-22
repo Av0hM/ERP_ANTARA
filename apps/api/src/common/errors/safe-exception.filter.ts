@@ -15,7 +15,34 @@ export class SafeExceptionFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<Response>();
     const status = error instanceof HttpException ? error.getStatus() : 500;
     if (status >= 500) {
-      this.logger.error({ code: "REQUEST_FAILED", status });
+      const e = error as {
+        name?: unknown;
+        code?: unknown;
+        stack?: unknown;
+        meta?: { modelName?: unknown; column?: unknown };
+      } | null;
+      const isPrisma = typeof e?.code === "string" && /^P\d{4}$/.test(e.code);
+      const location =
+        typeof e?.stack === "string"
+          ? e.stack
+              .split("\n")
+              .find((line) => line.trimStart().startsWith("at "))
+              ?.trim()
+              .slice(0, 200)
+          : undefined;
+      this.logger.error({
+        code: "REQUEST_FAILED",
+        status,
+        errorName: typeof e?.name === "string" ? e.name : undefined,
+        location,
+        ...(isPrisma
+          ? {
+              prismaCode: e?.code,
+              model: e?.meta?.modelName,
+              column: e?.meta?.column,
+            }
+          : {}),
+      });
       response.status(status).json({
         statusCode: status,
         message: "Operation unavailable. Please try again.",
