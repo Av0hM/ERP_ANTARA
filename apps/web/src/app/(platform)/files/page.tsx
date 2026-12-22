@@ -1,8 +1,13 @@
 import { AttachmentVault } from "@/components/files/attachment-vault";
+import { PageHeader } from "@/components/ui/page-header";
 export default function FilesPage() {
   return (
     <main>
-      <h1 className="mb-5 text-3xl font-semibold">Files</h1>
+      <PageHeader
+        eyebrow="Files"
+        title="Files"
+        actions={undefined}
+      />
       <AttachmentVault />
     </main>
   );

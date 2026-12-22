@@ -1,7 +1,7 @@
 "use client";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import Link from "next/link";
-import { Bell, LogOut, RefreshCw, UserRound } from "lucide-react";
+import { Bell, LogOut, RefreshCw, Search as SearchIcon, UserRound } from "lucide-react";
 import { useShell } from "./app-shell";
 import { Brand } from "./brand";
 import { useNotificationCenter } from "@/hooks/use-operations";
@@ -50,6 +50,18 @@ export function ShellHeader() {
           className="shrink-0 rounded-lg p-2 focus-visible:ring-2 focus-visible:ring-saffron"
         >
           <RefreshCw className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            window.dispatchEvent(
+              new CustomEvent("antara:open-command-palette"),
+            );
+          }}
+          aria-label="Open command palette"
+          className="shrink-0 rounded-lg p-2 focus-visible:ring-2 focus-visible:ring-saffron"
+        >
+          <SearchIcon className="size-4" />
         </button>
         <Dropdown.Root>
           <Dropdown.Trigger asChild>

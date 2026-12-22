@@ -19,6 +19,7 @@ import { fetchUiContext } from "@/lib/operations-api";
 import { Sidebar } from "./sidebar";
 import { MobileNav } from "./mobile-nav";
 import { ShellHeader } from "./shell-header";
+import { CommandPalette } from "./command-palette";
 
 interface ShellState {
   data: UiContext;
@@ -223,6 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <MobileNav />
+        <CommandPalette />
       </div>
     </ShellContext.Provider>
   );

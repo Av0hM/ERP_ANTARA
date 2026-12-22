@@ -114,3 +114,14 @@ Runs on push/PR to main: `npm install → lint → build → test` (all `--if-pr
 - `docs/architecture/system-architecture.md` — full system design
 - `docs/architecture/phase-*.md` — delivery phases
 - `turbo.json` — task pipeline config
+
+## UI/UX work rules
+- Implement exactly what the prompt says. No extra features, refactors or dependencies unless listed.
+- If the code does not match what the prompt describes, stop and tell me before changing anything.
+- Web-only changes live in apps/web. Do not touch apps/api, Prisma or packages/contracts unless the prompt says so.
+- Keep every existing permission check, loading state and error state.
+- Keep existing accessible names, headings and placeholders: Playwright tests depend on them. If one must change, update the test and tell me.
+- Reuse the existing Tailwind tokens (saffron, steel, ice, graphite). No new hard-coded hex colours.
+- Respect prefers-reduced-motion, keyboard access and 360px-wide screens.
+- Before finishing: build contracts, shared-utils and ui, then run `npm run lint --workspace @antara/web` and `npm run build --workspace @antara/web`. Report the real output.
+- End with: files changed, how to test by hand, anything not done.

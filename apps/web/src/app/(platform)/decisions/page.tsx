@@ -1,6 +1,7 @@
 "use client";
 import { useUrlChoice } from "@/hooks/use-url-choice";
 import { OperationFeedback } from "@/components/ui/operation-feedback";
+import { PageHeader } from "@/components/ui/page-header";
 
 import { useState } from "react";
 import { Plus, Search, Filter, FileText, ChevronDown, X } from "lucide-react";
@@ -128,20 +129,14 @@ export default function DecisionsPage() {
     );
   return (
     <div className="space-y-6">
-      <section className="section-dark grid-texture-dark rounded-[2rem] p-6 md:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-saffron">
-              Institutional Memory
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold">Decision Log (ADR)</h1>
-            <p className="mt-2 max-w-2xl text-sm text-muted">
-              Architectural Decision Records for the team. Track context,
-              rationale, and consequences so next year's leads inherit why, not
-              just what.
-            </p>
-          </div>
-          {canCreate && (
+      <PageHeader
+        eyebrow="Institutional Memory"
+        title="Decision Log (ADR)"
+        description={
+          "Architectural Decision Records for the team. Track context, rationale, and consequences so next year's leads inherit why, not just what."
+        }
+        actions={
+          canCreate && (
             <Button
               className="gap-2 shrink-0"
               onClick={() => setShowCreateDialog(true)}
@@ -153,9 +148,9 @@ export default function DecisionsPage() {
               <Plus className="size-4" />
               New Decision
             </Button>
-          )}
-        </div>
-      </section>
+          )
+        }
+      />
 
       <section className="section-dark grid-texture-dark rounded-[2rem] p-6">
         <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto]">

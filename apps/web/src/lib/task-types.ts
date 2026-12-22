@@ -13,6 +13,7 @@ export type TaskRecord = TaskCard & {
   assignedById?: string;
   subsystemId?: string;
   comments: TaskCommentRecord[];
+  deadlineAt?: string;
 };
 
 export type ActivityFeedRecord = {

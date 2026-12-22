@@ -4,6 +4,8 @@ import { useActorProfile } from "@/hooks/use-actor-profile";
 import { useNotificationCenter } from "@/hooks/use-operations";
 import { fetchNotificationHistory } from "@/lib/operations-api";
 import { useShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 export default function NotificationsPage() {
   const actor = useActorProfile();
   const { data } = useShell();
@@ -20,7 +22,10 @@ export default function NotificationsPage() {
   const items = history.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <main className="space-y-4">
-      <h1 className="text-3xl font-semibold">Notifications</h1>
+      <PageHeader
+        eyebrow="Notifications"
+        title="Notifications"
+      />
       <p>
         {data.unreadCount
           ? `${data.unreadCount} unread`
@@ -36,7 +41,10 @@ export default function NotificationsPage() {
         </button>
       )}
       {history.isLoading ? (
-        <p role="status">Loading notifications…</p>
+        <div role="status" className="mt-4" aria-label="Loading notifications">
+          <Skeleton className="h-8 w-48" />
+          <span className="sr-only">Loading notifications…</span>
+        </div>
       ) : history.isError ? (
         <p role="alert">
           Unable to load notifications.{" "}

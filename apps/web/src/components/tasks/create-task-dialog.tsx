@@ -23,18 +23,27 @@ const priorities = [
 type CreateTaskDialogProps = {
   onCreate: (input: CreateTaskInput) => Promise<unknown>;
   isCreating: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function CreateTaskDialog({
   onCreate,
   isCreating,
+  open: openProp,
+  onOpenChange,
 }: CreateTaskDialogProps) {
   const { data: readableSubsystems = [] } = useSubsystemCatalog();
   const subsystemData = readableSubsystems.filter(
     (subsystem) => subsystem.canManage,
   );
   const { data: memberData = [] } = useMemberCatalog();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const setOpen = (value: boolean) => {
+    if (openProp === undefined) setInternalOpen(value);
+    onOpenChange?.(value);
+  };
   const submitting = useRef(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
