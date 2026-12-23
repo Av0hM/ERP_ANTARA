@@ -21,6 +21,7 @@ import { canManageSubsystem } from "../../common/authorization/authorization.pol
 import { PrismaService } from "../../common/prisma/prisma.service";
 import { lockAccounts } from "../../common/sessions/session.service";
 import { AiQueueService } from "./ai-queue.service";
+import { NotificationsService } from "../notifications/notifications.service";
 
 export type SubmitAiJob = {
   operation: "SUMMARY" | "INSIGHTS";
@@ -49,6 +50,7 @@ export class AiJobsService {
     private readonly config: AiConfig,
     private readonly provider: AiProvider,
     private readonly queue: AiQueueService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async health(actorId: string) {
@@ -161,14 +163,19 @@ export class AiJobsService {
         } catch {
           return;
         }
-        await tx.notification.create({
+        const notification = await tx.notification.create({
           data: {
             userId: actorId,
             title: "AI analysis unavailable",
             body: "Your requested analysis could not be completed",
             type: "SYSTEM",
           },
+          select: { id: true },
         });
+        await this.notifications.queueEmailForNotification(
+          notification.id,
+          actorId,
+        );
       });
     }
     return this.read(actorId, job.id);
@@ -394,14 +401,19 @@ export class AiJobsService {
             errorCode: null,
           },
         });
-        await tx.notification.create({
+        const notification = await tx.notification.create({
           data: {
             userId: job.actorId,
             title: "AI analysis completed",
             body: "Your requested insight is ready",
             type: "SYSTEM",
           },
+          select: { id: true },
         });
+        await this.notifications.queueEmailForNotification(
+          notification.id,
+          job.actorId,
+        );
         await tx.auditLog.create({
           data: {
             actorId: job.actorId,
@@ -465,14 +477,19 @@ export class AiJobsService {
           } catch {
             return false;
           }
-          await tx.notification.create({
+          const notification = await tx.notification.create({
             data: {
               userId: job.actorId,
               title: "AI analysis unavailable",
               body: "Your requested analysis could not be completed",
               type: "SYSTEM",
             },
+            select: { id: true },
           });
+          await this.notifications.queueEmailForNotification(
+            notification.id,
+            job.actorId,
+          );
         }
         return again;
       });
