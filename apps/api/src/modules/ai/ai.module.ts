@@ -11,9 +11,10 @@ import { AiWorkerService } from "./ai-worker.service";
 import { PrismaModule } from "../../common/prisma/prisma.module";
 import { AiController } from "./ai.controller";
 import { AiService } from "./ai.service";
+import { NotificationsModule } from "../notifications/notifications.module";
 
 @Module({
-  imports: [AuthorizationModule, PrismaModule],
+  imports: [AuthorizationModule, PrismaModule, NotificationsModule],
   providers: [
     AiService,
     AiConfig,

@@ -1,7 +1,11 @@
 import { CoreAuthorizationService } from "../../common/authorization/core-authorization.service";
-import { NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleInit,
+} from "@nestjs/common";
 import { NotificationType } from "@prisma/client";
-import { Injectable, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
@@ -19,6 +23,7 @@ interface NotificationEmailJob {
 
 @Injectable()
 export class NotificationsService implements OnModuleInit {
+  private readonly logger = new Logger(NotificationsService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
@@ -114,6 +119,7 @@ export class NotificationsService implements OnModuleInit {
     userId: string,
     title: string,
     body: string,
+    delayMs = 0,
   ) {
     const emailEnabled =
       this.configService.get<string>("NOTIFICATIONS_EMAIL_ENABLED") === "true";
@@ -142,8 +148,26 @@ export class NotificationsService implements OnModuleInit {
       {
         attempts: 3,
         backoff: { type: "exponential", delay: 1000 },
+        delay: delayMs,
       },
     );
+  }
+
+  async queueEmailForNotification(
+    notificationId: string,
+    userId: string,
+  ) {
+    try {
+      await this.queueEmailNotification(
+        notificationId,
+        userId,
+        genericNotification.title,
+        genericNotification.body,
+        5000,
+      );
+    } catch {
+      this.logger.error("Notification email could not be queued");
+    }
   }
 
   async update(id: string, payload: UpdateNotificationDto, actorId: string) {

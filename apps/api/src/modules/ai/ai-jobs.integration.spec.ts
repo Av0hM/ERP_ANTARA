@@ -30,6 +30,7 @@ import { AiFailure, AiProvider } from "../../common/ai/ai.provider";
 import { AiJobsService } from "./ai-jobs.service";
 import { AiJobsController } from "./ai-jobs.controller";
 import { AiQueueService } from "./ai-queue.service";
+import { NotificationsService } from "../notifications/notifications.service";
 const raw = process.env.AI_TEST_DATABASE_URL;
 if (process.env.AI_REQUIRE_DB === "true" && !raw)
   throw new Error("AI_TEST_DATABASE_URL required");
@@ -49,6 +50,7 @@ if (process.env.AI_REQUIRE_DB === "true" && !raw)
     const tokens = new Map<string, string>();
     const provider = { generate: jest.fn(), readiness: jest.fn() };
     const queue = { enqueue: jest.fn(), state: jest.fn() };
+    const queueEmailForNotificationMock = jest.fn();
     const apiRoot = path.resolve(__dirname, "../../..");
     const config = new ConfigService({
       AI_ENABLED: "true",
@@ -188,6 +190,10 @@ if (process.env.AI_REQUIRE_DB === "true" && !raw)
           { provide: AiConfig, useValue: aiConfig },
           { provide: AiProvider, useValue: provider },
           { provide: AiQueueService, useValue: queue },
+          {
+            provide: NotificationsService,
+            useValue: { queueEmailForNotification: queueEmailForNotificationMock },
+          },
         ],
       }).compile();
       app = module.createNestApplication();
@@ -331,6 +337,20 @@ if (process.env.AI_REQUIRE_DB === "true" && !raw)
       expect(await db.notification.count()).toBe(1);
       expect((await db.notification.findFirstOrThrow()).body).not.toContain(
         "ADCS",
+      );
+    });
+    it("queues an email for a completed AI job", async () => {
+      const job = await submit();
+      await service.execute(job.id);
+      expect(
+        (await service.read("admin", job.id)).status,
+      ).toBe("SUCCEEDED");
+      const notification = await db.notification.findFirstOrThrow({
+        where: { userId: "admin" },
+      });
+      expect(queueEmailForNotificationMock).toHaveBeenCalledWith(
+        notification.id,
+        "admin",
       );
     });
     it("running is persisted before provider invocation", async () => {

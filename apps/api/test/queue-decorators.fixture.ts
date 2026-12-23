@@ -12,3 +12,12 @@ export const Processor =
   () =>
     undefined;
 export class WorkerHost {}
+
+export const BullModule = {
+  registerQueue: (options: { name: string }) => ({
+    module: "BullModule",
+    providers: [],
+    exports: [],
+    options,
+  }),
+};
