@@ -6,7 +6,8 @@ import { ReactNode, useState } from "react";
 
 import { SessionSafetyBoundary } from "./session-safety-boundary";
 import { ConnectivityStatus } from "./connectivity-status";
-import { TransitionOverlay } from "@/components/providers/transition-overlay";
+import { MotionConfig } from "framer-motion";
+import { RouteProgress } from "@/components/providers/route-progress";
 import { ToastProvider } from "@/components/ui/toast";
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -32,13 +33,15 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <SessionProvider>
+    <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <ConnectivityStatus />
           <SessionSafetyBoundary>{children}</SessionSafetyBoundary>
         </ToastProvider>
-        <TransitionOverlay />
+        <RouteProgress />
       </QueryClientProvider>
+    </MotionConfig>
     </SessionProvider>
   );
 }

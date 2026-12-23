@@ -179,7 +179,7 @@ export function CreateTaskDialog({
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
           >
             <Dialog.Title className="sr-only">Create task</Dialog.Title>
-            <div className="glass-modal w-full max-w-2xl rounded-[2rem] p-0 max-h-[90vh] overflow-y-auto">
+            <div className="glass-modal animate-in fade-in zoom-in-95 duration-200 w-full max-w-2xl rounded-[2rem] p-0 max-h-[90vh] overflow-y-auto">
               <div className="section-light grid-texture-light rounded-[2rem] p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>

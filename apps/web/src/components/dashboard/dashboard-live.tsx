@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { InsightList } from "./insight-list";
+import { Skeleton } from "@/components/motion/skeleton";
 import { MetricCard } from "./metric-card";
 import { VelocityChart } from "@/components/analytics/velocity-chart";
 import { useDashboardData, useTaskCatalog } from "@/hooks/use-operations";
@@ -65,7 +66,10 @@ export function DashboardLive() {
         className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
       >
         {isLoading ? (
-          <p role="status">Loading dashboard…</p>
+          <>
+            <p role="status" className="sr-only">Loading dashboard…</p>
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}
+          </>
         ) : data?.metrics.length ? (
           data.metrics.map((metric) => (
             <MetricCard key={metric.label} metric={metric} />

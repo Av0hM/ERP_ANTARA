@@ -1,216 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { TaskStatus } from "@antara/contracts";
-import { TaskRecord } from "@/lib/task-types";
-
-import { GripVertical, ChevronRight } from "lucide-react";
-
+import { useRef, useState } from "react";
 import {
-  DndContext,
-  DragEndEvent,
-  DragOverlay,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
-  useDndContext,
-  useDraggable,
-  useDroppable,
-  useSensors,
-  useSensor,
+  DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor,
+  useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
-import { closestCenter } from "@dnd-kit/core";
+import { LayoutGroup, motion } from "framer-motion";
+import { TaskStatus } from "@antara/contracts";
 
+import { GripVertical } from "lucide-react";
+
+import { Burst } from "@/components/motion/burst";
+import { TaskRecord } from "@/lib/task-types";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const boardColumns: TaskStatus[] = [
+const columns: TaskStatus[] = [
   TaskStatus.BACKLOG,
   TaskStatus.TODO,
   TaskStatus.IN_PROGRESS,
   TaskStatus.BLOCKED,
   TaskStatus.REVIEW,
   TaskStatus.COMPLETED,
+  TaskStatus.OVERDUE,
 ];
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((part) => part.charAt(0).toUpperCase())
-    .slice(0, 2)
-    .join("");
-}
-
-function deadlineLabel(deadlineAt?: string, status?: TaskStatus) {
-  if (!deadlineAt || status === TaskStatus.COMPLETED) return null;
-  const due = new Date(deadlineAt);
-  due.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const diffDays = Math.ceil(
-    (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-  );
-  if (diffDays < 0) {
-    return { label: "Overdue", className: "text-red-400 bg-red-400/10" };
-  }
-  if (diffDays <= 3) {
-    return { label: `Due in ${diffDays}d`, className: "text-saffron bg-saffron/10" };
-  }
-  return null;
-}
-
-function TaskCard({
-  task,
-  selectedTaskId,
-  onSelectTask,
-}: {
-  task: TaskRecord;
-  selectedTaskId?: string;
-  onSelectTask: (task: TaskRecord) => void;
-}) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: task.id,
-    data: { task },
-    disabled: !task.permissions?.canUpdateStatus,
-  });
-
-  const selected = selectedTaskId === task.id;
-  const dl = deadlineLabel(task.deadlineAt, task.status);
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={cn(
-        "min-w-[260px] rounded-xl border p-4 text-left transition",
-        selected
-          ? "border-saffron bg-saffron/10 ring-2 ring-saffron/20"
-          : "border-steel/30 bg-white/5 hover:border-ice/50 hover:bg-white/10",
-        isDragging && "opacity-50 ring-2 ring-saffron",
-      )}
-    >
-      {/* Drag activator on grip handle only - not the whole card */}
-      <div {...listeners} {...attributes} className="drag-handle">
-        <GripVertical size={16} className="text-saffron/50 cursor-grab" />
-      </div>
-
-      <div className="mt-3" onClick={() => onSelectTask(task)}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="rounded-full border border-steel/30 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-saffron flex-shrink-0">
-                {task.priority}
-              </span>
-              {dl && (
-                <span
-                  className={cn(
-                    "rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.2em] flex-shrink-0",
-                    dl.className,
-                  )}
-                >
-                  {dl.label}
-                </span>
-              )}
-            </div>
-            <p className="font-medium truncate">{task.title}</p>
-            <p className="mt-1 text-sm text-muted line-clamp-2">{task.description}</p>
-          </div>
-          <ChevronRight className="text-muted flex-shrink-0" size={16} />
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {task.tags.map((tag) => (
-            <span key={tag} className="rounded-full bg-white/8 px-2 py-1 text-xs text-muted">
-              #{tag}
-            </span>
-          ))}
-        </div>
-        <div className="mt-3 flex items-center justify-between text-xs text-muted">
-          <span className="truncate">
-            {task.assignedToId ? initials(task.assigneeName) : "—"}
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="size-3.5 rounded-full bg-white/8 border border-white/10" />
-            <span className="text-xs">{task.comments.length}</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="size-3.5 rounded-full bg-white/8 border border-white/10" />
-            <span className="text-xs">{task.dependencyCount}</span>
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TaskColumn({
-  column,
-  tasks,
-  selectedTaskId,
-  onSelectTask,
-}: {
-  column: TaskStatus;
-  tasks: TaskRecord[];
-  selectedTaskId?: string;
-  onSelectTask: (task: TaskRecord) => void;
-}) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: column,
-  });
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={cn(
-        "min-w-[260px] rounded-[1.25rem] p-4 flex flex-col shrink-0",
-        isOver ? "border-saffron bg-saffron/5" : "border-steel/30 bg-white/5",
-      )}
-    >
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-medium">{column.replaceAll("_", " ")}</h3>
-        <span className="metric-chip">{tasks.length}</span>
-      </div>
-
-      <div className="space-y-3 min-h-[200px]">
-        {tasks.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            selectedTaskId={selectedTaskId}
-            onSelectTask={onSelectTask}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function OverdueColumn({
-  tasks,
-  selectedTaskId,
-  onSelectTask,
-}: {
-  tasks: TaskRecord[];
-  selectedTaskId?: string;
-  onSelectTask: (task: TaskRecord) => void;
-}) {
-  return (
-    <div className="min-w-[260px] rounded-[1.25rem] p-4 flex flex-col shrink-0 border-steel/30 bg-white/5">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-medium">Overdue</h3>
-        <span className="metric-chip">{tasks.length}</span>
-      </div>
-
-      <div className="space-y-3 min-h-[200px]">
-        {tasks.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            selectedTaskId={selectedTaskId}
-            onSelectTask={onSelectTask}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
+const label = (s: TaskStatus) => s.charAt(0) + s.slice(1).toLowerCase().replaceAll("_", " ");
 
 type TaskBoardProps = {
   tasks: TaskRecord[];
@@ -219,81 +33,135 @@ type TaskBoardProps = {
   onMoveTask: (taskId: string, status: TaskStatus) => void;
 };
 
-export function TaskBoard({
-  tasks,
-  selectedTaskId,
-  onSelectTask,
-  onMoveTask,
-}: TaskBoardProps) {
-  const { active } = useDndContext();
-  const overdueTasks = useMemo(
-    () => tasks.filter((task) => task.status === TaskStatus.OVERDUE),
-    [tasks],
+function Card({ task, selected, burst, onSelect, onBurstDone }: {
+  task: TaskRecord; selected: boolean; burst: boolean; onSelect: () => void; onBurstDone: () => void;
+}) {
+  const movable = !!task.permissions?.canUpdateStatus;
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
+    id: task.id,
+    disabled: !movable,
+  });
+  return (
+    <motion.div layout="position" layoutId={task.id} transition={spring} className="relative">
+      <div
+        ref={setNodeRef}
+        {...listeners}
+        className={cn(
+          "flex rounded-xl border bg-white/5",
+          selected ? "border-saffron bg-saffron/10" : "border-steel/30",
+          movable && "cursor-grab",
+          isDragging && "opacity-30",
+        )}
+      >
+        <button type="button" onClick={onSelect} className="min-w-0 flex-1 p-4 text-left">
+          <span className="text-xs text-saffron">{task.priority.toLowerCase()} priority</span>
+          <span className="mt-1 block truncate font-medium">{task.title}</span>
+          <span className="mt-2 flex justify-between gap-2 text-xs text-muted">
+            <span className="truncate">{task.assigneeName}</span>
+            <span className="whitespace-nowrap">{task.deadline}</span>
+          </span>
+        </button>
+        {movable && (
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            aria-label={`Move ${task.title}`}
+            className="flex min-w-11 touch-none items-center justify-center text-muted"
+          >
+            <GripVertical className="size-4" />
+          </button>
+        )}
+      </div>
+      {burst && <Burst onDone={onBurstDone} />}
+    </motion.div>
   );
+}
 
+function Column({ status, count, children }: { status: TaskStatus; count: number; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: status });
+  return (
+    <section
+      ref={setNodeRef}
+      aria-label={label(status)}
+      className={cn(
+        "w-64 shrink-0 rounded-[1.25rem] border p-3 transition-colors",
+        isOver ? "border-saffron bg-saffron/5" : "border-steel/30 bg-space-panel",
+      )}
+    >
+      <h3 className="mb-3 flex justify-between text-sm font-medium">
+        {label(status)} <span className="text-muted">{count}</span>
+      </h3>
+      <div className="min-h-[200px] space-y-3">{children}</div>
+    </section>
+  );
+}
+
+export function TaskBoard({ tasks, selectedTaskId, onSelectTask, onMoveTask }: TaskBoardProps) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [burstId, setBurstId] = useState<string | null>(null);
+  const celebrated = useRef(new Set<string>());
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 8 },
-    }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 5 },
-    }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
     useSensor(KeyboardSensor),
   );
+  const active = tasks.find((t) => t.id === activeId);
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active: activeDrag, over } = event;
-    if (!over) return;
-
-    const taskId = activeDrag.id as string;
-    const newStatus = over.id as TaskStatus;
-
-    if (taskId !== newStatus && boardColumns.includes(newStatus)) {
-      onMoveTask(taskId, newStatus);
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    setActiveId(null);
+    const task = tasks.find((t) => t.id === active.id);
+    const next = over?.id as TaskStatus | undefined;
+    // OVERDUE is set by the system, so nobody can drop into it.
+    if (!task || !next || next === task.status || next === TaskStatus.OVERDUE) return;
+    onMoveTask(task.id, next);
+    if (next === TaskStatus.COMPLETED && !celebrated.current.has(task.id)) {
+      celebrated.current.add(task.id);
+      setBurstId(task.id);
     }
   };
 
-  const activeTask = (active?.data as { task?: TaskRecord })?.task;
-
   return (
     <DndContext
+      id="task-board"
       sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
+      onDragStart={({ active }) => setActiveId(String(active.id))}
+      onDragCancel={() => setActiveId(null)}
+      onDragEnd={onDragEnd}
     >
-      <div className="overflow-x-auto pb-2">
-        <div className="inline-flex gap-4 min-w-full">
-          {overdueTasks.length > 0 && (
-            <OverdueColumn
-              tasks={overdueTasks}
-              selectedTaskId={selectedTaskId}
-              onSelectTask={onSelectTask}
-            />
-          )}
-          {boardColumns.map((column) => {
-            const columnTasks = tasks.filter((t) => t.status === column);
+      <LayoutGroup>
+        <div className="flex min-w-0 gap-4 overflow-x-auto pb-3">
+          {columns.map((status) => {
+            const inColumn = tasks.filter((t) => t.status === status);
             return (
-              <TaskColumn
-                key={column}
-                column={column}
-                tasks={columnTasks}
-                selectedTaskId={selectedTaskId}
-                onSelectTask={onSelectTask}
-              />
+              <Column key={status} status={status} count={inColumn.length}>
+                {inColumn.map((task) => (
+                  <Card
+                    key={task.id}
+                    task={task}
+                    selected={task.id === selectedTaskId}
+                    burst={task.id === burstId}
+                    onSelect={() => onSelectTask(task)}
+                    onBurstDone={() => setBurstId(null)}
+                  />
+                ))}
+                {!inColumn.length && <p className="text-xs text-muted">Nothing here</p>}
+              </Column>
             );
           })}
         </div>
-      </div>
-
-      {activeTask && (
-        <DragOverlay>
-          <TaskCard
-            task={activeTask}
-            selectedTaskId={selectedTaskId}
-            onSelectTask={onSelectTask}
-          />
-        </DragOverlay>
-      )}
+      </LayoutGroup>
+      <DragOverlay dropAnimation={{ duration: 220, easing: "cubic-bezier(.3,1.4,.5,1)" }}>
+        {active && (
+          <motion.div
+            initial={{ scale: 1, rotate: 0 }}
+            animate={{ scale: 1.04, rotate: 1.5 }}
+            className="rounded-xl border border-saffron bg-space-panel p-4 shadow-modal-overlay"
+          >
+            <p className="truncate font-medium">{active.title}</p>
+          </motion.div>
+        )}
+      </DragOverlay>
     </DndContext>
   );
 }

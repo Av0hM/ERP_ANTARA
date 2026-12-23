@@ -38,3 +38,18 @@ export function visibleNavLinks(data: UiContext) {
       (link.href !== "/reports" || data.permissions.viewReports),
   );
 }
+
+const groups = [
+  { title: "Work", hrefs: ["/dashboard", "/tasks", "/calendar", "/worklogs", "/notifications"] },
+  { title: "Mission", hrefs: ["/subsystems", "/decisions", "/files"] },
+  { title: "Manage", hrefs: ["/people", "/resources", "/analytics", "/reports"] },
+];
+export function groupedNavLinks(data: UiContext) {
+  const visible = visibleNavLinks(data);
+  return groups
+    .map(({ title, hrefs }) => ({
+      title,
+      links: hrefs.flatMap((href) => visible.filter((link) => link.href === href)),
+    }))
+    .filter((group) => group.links.length);
+}

@@ -1,9 +1,11 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { TrendPoint } from "@antara/contracts";
 
 export function VelocityChart({ data }: { data: TrendPoint[] }) {
+  const reduced = useReducedMotion();
   return (
     <div className="card-dark rounded-[1.25rem] p-6">
       <p className="text-xs uppercase tracking-[0.28em] text-saffron">Velocity Trend</p>
@@ -20,8 +22,8 @@ export function VelocityChart({ data }: { data: TrendPoint[] }) {
             <CartesianGrid stroke="rgba(125, 134, 140, 0.2)" vertical={false} />
             <XAxis dataKey="label" stroke="#d8d3ca" />
             <YAxis stroke="#d8d3ca" />
-            <Tooltip />
-            <Area type="monotone" dataKey="value" stroke="#c9782b" fill="url(#velocity)" strokeWidth={3} />
+            <Tooltip contentStyle={{ background: "#151921", border: "1px solid #7d868c55", borderRadius: 8 }} />
+            <Area type="monotone" dataKey="value" stroke="#c9782b" fill="url(#velocity)" strokeWidth={3} isAnimationActive={!reduced} animationDuration={600} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

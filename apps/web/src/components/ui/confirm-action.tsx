@@ -26,10 +26,10 @@ export function ConfirmAction({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/70" />
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/70 data-[state=open]:animate-in data-[state=open]:fade-in" />
         <Dialog.Content
           role="alertdialog"
-          className="fixed left-1/2 top-1/2 z-[91] max-h-[90dvh] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-steel/30 bg-slate-950 p-6"
+          className="fixed left-1/2 top-1/2 z-[91] max-h-[90dvh] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-steel/30 bg-slate-950 p-6 duration-200 data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2"
         >
           <Dialog.Title className="text-xl font-semibold">{title}</Dialog.Title>
           <Dialog.Description className="mt-3 text-sm text-muted">

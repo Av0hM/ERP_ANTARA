@@ -9,8 +9,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
-import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
+import { enter, spring } from "@/lib/motion";
+import { DrawnCheck } from "@/components/motion/drawn-check";
+import { AlertTriangle, Info, X } from "lucide-react";
 
 type ToastType = "success" | "error" | "info";
 
@@ -51,7 +54,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         return next.slice(-4);
       });
 
-      window.setTimeout(() => removeToast(id), 3500);
+      // Errors stay until dismissed so nobody misses them.
+      if (type !== "error") window.setTimeout(() => removeToast(id), 3500);
     },
     [removeToast],
   );
@@ -64,6 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {mounted
         ? createPortal(
             <div className="fixed bottom-4 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-3 md:w-full">
+              <AnimatePresence mode="popLayout">
               {toasts.map((toast) => {
                 const styles = {
                   success:
@@ -72,13 +77,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   info: "border-ice/40 text-ice bg-panel/90",
                 }[toast.type];
                 const Icon = {
-                  success: CheckCircle2,
+                  success: DrawnCheck,
                   error: AlertTriangle,
                   info: Info,
                 }[toast.type];
 
                 return (
-                  <div
+                    <motion.div
+                    layout
+                    {...enter}
+                    transition={spring}
                     key={toast.id}
                     role={toast.type === "error" ? "alert" : "status"}
                     className={`flex items-start gap-3 rounded-[1.25rem] border px-4 py-3 text-sm shadow-glass backdrop-blur-xl transition-all duration-200 glass-modal ${styles}`}
@@ -93,9 +101,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     >
                       <X className="size-4" />
                     </button>
-                  </div>
+                  </motion.div>
                 );
-              })}
+                })}
+              </AnimatePresence>
             </div>,
             document.body,
           )
