@@ -70,8 +70,10 @@ body {
     @apply rounded-[0.2rem] border border-steel/40 bg-gradient-to-b from-paper-highlight to-paper text-admin-ink shadow-glass transition-[transform,box-shadow,border-color] duration-200 ease-premium;
   }
 
-  .card-dark:hover,
-  .card-light:hover {
+  a.card-dark:hover,
+  button.card-dark:hover,
+  a.card-light:hover,
+  button.card-light:hover {
     @apply -translate-y-0.5 border-ice/60 shadow-glass-hover;
   }
 
@@ -144,8 +146,10 @@ body {
     scroll-behavior: auto !important;
   }
 
-  .card-dark:hover,
-  .card-light:hover {
+  a.card-dark:hover,
+  button.card-dark:hover,
+  a.card-light:hover,
+  button.card-light:hover {
     transform: none;
   }
 }

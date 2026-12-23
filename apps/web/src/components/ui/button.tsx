@@ -23,7 +23,8 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-full font-medium transition",
+        "inline-flex items-center justify-center rounded-full font-medium transition duration-150 ease-premium",
+        "enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron",
         size === "sm" && "px-3 py-1.5 text-xs min-h-8",
         size === "md" && "px-4 py-2 text-sm min-h-11",

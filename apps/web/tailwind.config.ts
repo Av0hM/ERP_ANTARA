@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 const config: Config = {
   darkMode: ["class"],
@@ -55,6 +56,18 @@ const config: Config = {
         control: "0.45rem",
         pill: "999px",
       },
+      keyframes: {
+        sweep: { to: { transform: "translateX(100%)" } },
+        shake: {
+          "0%,100%": { transform: "translateX(0)" },
+          "25%": { transform: "translateX(-6px)" },
+          "75%": { transform: "translateX(6px)" },
+        },
+      },
+      animation: {
+        sweep: "sweep 1.4s ease-in-out infinite",
+        shake: "shake 0.24s ease-in-out",
+      },
       transitionDuration: {
         180: "180ms",
         220: "220ms",
@@ -64,7 +77,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [animate],
 };
 
 export default config;

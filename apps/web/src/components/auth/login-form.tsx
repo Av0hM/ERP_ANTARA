@@ -47,7 +47,7 @@ export function LoginForm({
     clearExpiredLoginCooldown();
     try {
       const result = await signIn("credentials", {
-        email: String(values.get("email") ?? ""),
+        email: String(values.get("email") ?? "").trim().toLowerCase(),
         password: String(values.get("password") ?? ""),
         redirect: false,
         redirectTo: callbackUrl,
@@ -194,7 +194,7 @@ export function LoginForm({
         ) : null}
 
         {error ? (
-          <div className="flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+          <div role="alert" className="flex animate-shake items-start gap-3 rounded-xl border border-danger/50 bg-danger/20 px-4 py-3 text-sm text-red-300">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <p>{error}</p>
           </div>

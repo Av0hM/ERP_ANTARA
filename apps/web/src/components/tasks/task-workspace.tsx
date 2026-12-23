@@ -62,9 +62,21 @@ export function TaskWorkspace({ tasks }: TaskWorkspaceProps) {
 
   // Comment drafts persisted per task while drawer is open/closed
   const draftsRef = useRef<Map<string, string>>(new Map());
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const el = event.target as HTMLElement;
+      if (event.key !== "/" || el.closest("input, textarea, select, [role=dialog]")) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const control = useTaskControl(tasks);
   const actor = useActorProfile();
+  const accessToken = actor?.accessToken;
 
   // Graph data (fetched only while view=graph)
   const [graphData, setGraphData] = useState<DependencyGraphResponse | null>(
@@ -103,16 +115,16 @@ export function TaskWorkspace({ tasks }: TaskWorkspaceProps) {
 
   // Fetch dependency graph when view=graph and subsystem filter changes
   useEffect(() => {
-    if (view !== "graph" || !actor) return;
+    if (view !== "graph" || !accessToken) return;
     setGraphError(null);
     setGraphData(null);
-    fetchDependencyGraph(actor.accessToken, subsystem === "ALL" ? undefined : subsystem)
+    fetchDependencyGraph(accessToken, subsystem === "ALL" ? undefined : subsystem)
       .then((data) => setGraphData(data))
       .catch((error) => {
         setGraphError(error);
         setGraphData(null);
       });
-  }, [view, subsystem, actor]);
+  }, [view, subsystem, accessToken]);
 
   const myTaskFilter = myTasks === "true";
   const actorId = actor?.id;
@@ -192,9 +204,10 @@ export function TaskWorkspace({ tasks }: TaskWorkspaceProps) {
         <div className="flex items-center gap-3 rounded-xl border border-steel/30 bg-white/5 px-4 py-3">
           <Search className="size-4 text-muted" />
           <input
+            ref={searchRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search tasks, dependencies, tags..."
+            placeholder="Search tasks, dependencies, tags... (press /)"
             className="w-full bg-transparent text-sm outline-none placeholder:text-muted"
           />
         </div>
@@ -382,7 +395,7 @@ export function TaskWorkspace({ tasks }: TaskWorkspaceProps) {
           tasks={filteredTasks}
           selectedTaskId={detailTaskId}
           onSelectTask={handleTaskSelect}
-          onMoveTask={(taskId, status) => control.updateStatus(taskId, status)}
+          onMoveTask={control.updateStatus}
         />
       )}
 
@@ -414,6 +427,7 @@ export function TaskWorkspace({ tasks }: TaskWorkspaceProps) {
             <div className="flex-1 overflow-y-auto p-4">
               {detailTaskId ? (
                 <TaskDetailPanel
+                  key={detailTaskId}
                   task={control.tasks.find((t) => t.id === detailTaskId)}
                   typing={control.typing}
                   onStatusChange={control.updateStatus}
