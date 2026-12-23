@@ -4,7 +4,6 @@ import { useCallback, useMemo } from "react";
 import {
   Node,
   Edge,
-  useReactFlow,
   ReactFlowProvider,
   ReactFlow,
   Controls,
@@ -13,7 +12,6 @@ import {
   Handle,
   Position,
   Connection,
-  EdgeTypes,
   NodeTypes,
   XYPosition,
 } from "@xyflow/react";
@@ -101,43 +99,8 @@ function TaskNode({ data }: { data: DependencyGraphNodeData }) {
   );
 }
 
-function TaskEdge({ data }: { data: DependencyGraphEdgeData }) {
-  const isBlocks = data?.type === "blocks";
-
-  return (
-    <>
-      <path
-        stroke={isBlocks ? "#ef4444" : "#7d868c"}
-        strokeWidth={isBlocks ? 2 : 1.5}
-        strokeDasharray={isBlocks ? "8,4" : "4,4"}
-        fill="none"
-        className="transition-all duration-300"
-      />
-      <defs>
-        <marker
-          id={`arrowhead-${isBlocks ? "blocks" : "relates"}`}
-          markerWidth={10}
-          markerHeight={7}
-          refX={9}
-          refY={3.5}
-          orient="auto"
-        >
-          <path
-            d="M0,0 L0,7 L9,3.5 Z"
-            fill={isBlocks ? "#ef4444" : "#7d868c"}
-          />
-        </marker>
-      </defs>
-    </>
-  );
-}
-
 const nodeTypes: NodeTypes = {
   taskNode: TaskNode as any,
-};
-
-const edgeTypes: EdgeTypes = {
-  taskEdge: TaskEdge as any,
 };
 
 interface DependencyGraphProps {
@@ -211,8 +174,6 @@ function DependencyGraphInner({
   onNodeClick,
   className,
 }: DependencyGraphProps) {
-  const { fitView } = useReactFlow();
-
   const nodeIds = nodeData.map((n) => n.id);
   const depths = computeDepths(nodeIds, edgeData);
 
@@ -259,10 +220,10 @@ function DependencyGraphInner({
         id: `${e.from}-${e.to}`,
         source: e.from,
         target: e.to,
-        type: "taskEdge",
-        data: { type: e.type },
-        animated: e.type === "blocks",
-        style: { strokeWidth: 2 },
+        style: {
+          stroke: e.type === "blocks" ? "#ef4444" : "#7d868c",
+          strokeWidth: 2,
+        },
         markerEnd: {
           type: "arrowclosed",
           color: e.type === "blocks" ? "#ef4444" : "#7d868c",
@@ -294,7 +255,6 @@ function DependencyGraphInner({
           onConnect={onConnect}
           onNodeClick={onNodeClickHandler}
           nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
           fitView
           nodesConnectable={false}
           onlyRenderVisibleElements
