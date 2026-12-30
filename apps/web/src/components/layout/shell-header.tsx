@@ -179,6 +179,9 @@ export function ShellHeader() {
                 <span className="text-xs text-muted">{data.user.role}</span>
               </Dropdown.Label>
               <Dropdown.Separator className="h-px bg-white/10" />
+              <Dropdown.Item asChild className={item}>
+                <Link href="/subsystems">Subsystems</Link>
+              </Dropdown.Item>
               <Dropdown.Item className={item} onSelect={logout}>
                 <span className="flex items-center gap-2">
                   <LogOut className="size-4" />

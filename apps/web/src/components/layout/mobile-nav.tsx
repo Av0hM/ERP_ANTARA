@@ -12,7 +12,6 @@ const MOBILE_VISIBLE_HREFS = [
   "/dashboard",
   "/tasks",
   "/calendar",
-  "/worklogs",
 ];
 
 export function MobileNav() {

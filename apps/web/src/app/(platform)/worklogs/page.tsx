@@ -1,22 +1,9 @@
-import { WorklogWorkspace } from "@/components/worklogs/worklog-workspace";
-import { AttachmentVault } from "@/components/files/attachment-vault";
-import { PageHeader } from "@/components/ui/page-header";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
+// Worklogs are hidden from the UI. The workspace component, hooks and API
+// are intentionally kept so this page can be re-enabled later.
 export default function WorklogsPage() {
-  return (
-    <main className="space-y-6">
-      <PageHeader
-        eyebrow="Worklogs"
-        title="Engineering effort tracking"
-        description={
-          "Timer sessions, manual logs, and contribution analytics now flow through a working operational surface with recent sessions and summary metrics."
-        }
-      />
-
-      <WorklogWorkspace />
-      <AttachmentVault />
-    </main>
-  );
+  notFound();
 }
