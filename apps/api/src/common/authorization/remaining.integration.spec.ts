@@ -13,8 +13,6 @@ import { CalendarController } from "../../modules/calendar/calendar.controller";
 import { CalendarService } from "../../modules/calendar/calendar.service";
 import { MeetingsController } from "../../modules/meetings/meetings.controller";
 import { MeetingAutomationService } from "../../modules/meetings/meetings.service";
-import { ReportsController } from "../../modules/reports/reports.controller";
-import { ReportsService } from "../../modules/reports/reports.service";
 import { NotificationsController } from "../../modules/notifications/notifications.controller";
 import { NotificationsService } from "../../modules/notifications/notifications.service";
 import { WorklogsController } from "../../modules/worklogs/worklogs.controller";
@@ -281,7 +279,6 @@ integration("Phase 4B current DB scoped HTTP and object races", () => {
         FilesController,
         CalendarController,
         MeetingsController,
-        ReportsController,
         NotificationsController,
         WorklogsController,
         AiController,
@@ -294,7 +291,6 @@ integration("Phase 4B current DB scoped HTTP and object races", () => {
         FilesService,
         CalendarService,
         MeetingAutomationService,
-        ReportsService,
         {
           provide: NotificationsService,
           useFactory: (queue: Queue, core: CoreAuthorizationService) =>
@@ -672,36 +668,6 @@ integration("Phase 4B current DB scoped HTTP and object races", () => {
     ).toBe(501);
     expect(await db.task.count()).toBe(before);
   });
-  it.each([
-    "/reports/handoff",
-    "/reports/handoff/markdown",
-    "/reports/handoff/download",
-  ])(
-    "report %s never exports unrelated scopes or global history",
-    async (route) => {
-      const owner = await req("owner", route);
-      expect(owner.status).toBe(200);
-      expect(await owner.text()).toContain("SDM");
-      const admin = await req("mixed", route);
-      expect(admin.status).toBe(200);
-      const text = await admin.text();
-      expect(text).not.toContain("SDM");
-      expect(text).not.toContain("payload-private");
-      expect(text).not.toContain("passwordHash");
-      expect((await req("member", route)).status).toBe(403);
-      expect(
-        (await req("admin", `${route}?subsystemId=${payload}`)).status,
-      ).toBe(403);
-    },
-  );
-  it("selected OWNER report narrows all output; empty ADMIN returns no records", async () => {
-    const selected = await req("owner", `/reports/handoff?subsystemId=${adcs}`);
-    expect(await selected.text()).not.toContain("SDM");
-    const empty: { subsystemStatus: unknown[]; keyContacts: unknown[] } =
-      await (await req("empty-admin", "/reports/handoff")).json();
-    expect(empty.subsystemStatus).toEqual([]);
-    expect(empty.keyContacts).toEqual([]);
-  });
   let note: string;
   it("notifications are personal and content cannot replay revoked object titles", async () => {
     note = (
@@ -824,7 +790,7 @@ integration("Phase 4B current DB scoped HTTP and object races", () => {
         expect(JSON.parse(text)).toMatchObject({ workload: [] });
     }
   });
-  it("legacy global snapshots and AI prose cannot enter scoped analytics/reports", async () => {
+  it("legacy global snapshots and AI prose cannot enter scoped analytics or AI", async () => {
     await db.aIInsight.create({
       data: {
         title: "GLOBAL-SECRET-INSIGHT",
@@ -848,8 +814,6 @@ integration("Phase 4B current DB scoped HTTP and object races", () => {
       },
     });
     for (const route of [
-      "/reports/handoff",
-      "/reports/handoff/download",
       "/analytics/bundle",
       "/ai/bundle",
     ]) {

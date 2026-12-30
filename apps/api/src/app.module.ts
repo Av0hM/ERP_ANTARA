@@ -19,7 +19,6 @@ import { FilesModule } from "./modules/files/files.module";
 import { MeetingsModule } from "./modules/meetings/meetings.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
-import { ReportsModule } from "./modules/reports/reports.module";
 import { ResourcesModule } from "./modules/resources/resources.module";
 import { SubsystemsModule } from "./modules/subsystems/subsystems.module";
 import { TasksModule } from "./modules/tasks/tasks.module";
@@ -96,7 +95,6 @@ function buildRedisConnection(configService: ConfigService) {
     DecisionsModule,
     MeetingsModule,
     ResourcesModule,
-    ReportsModule,
     HealthModule,
     MetricsModule,
     SwaggerModule,

@@ -203,7 +203,7 @@ export function validationFields(
 /** Only controlled page labels; no URL, query string, response body or error.message. */
 export function safeDiagnostics(
   error: UxError,
-  page: "Tasks" | "Calendar" | "Files" | "People" | "Reports" | "ANTARA ERP",
+  page: "Tasks" | "Calendar" | "Files" | "People" | "ANTARA ERP",
   now = new Date(),
 ): string {
   return `ANTARA ERP\nError code: ${error.code}\nTime: ${now.toISOString()}\nPage: ${page}`;

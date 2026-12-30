@@ -757,14 +757,6 @@ export async function applyResourceMove(
   }
 }
 
-export function fetchHandoff(accessToken: string, subsystemId?: string) {
-  return request<{ markdown: string }>(
-    `/reports/handoff/markdown${subsystemId ? `?subsystemId=${encodeURIComponent(subsystemId)}` : ""}`,
-    undefined,
-    accessToken,
-  );
-}
-
 export function fetchNotificationHistory(accessToken: string, cursor?: string) {
   return request<{ items: NotificationRecord[]; nextCursor?: string }>(
     `/notifications/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
