@@ -13,7 +13,7 @@ apps/api/prisma/dev.db
 apps/api/prisma/dev.db-journal
 apps/api/.local/demo-passwords.txt
 *.zip
-
+test-logs
 /dummy-credentials.local.json
 
 # Environment variants and immutable database backups contain secrets.

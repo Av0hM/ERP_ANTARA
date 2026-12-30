@@ -940,3 +940,57 @@ test("mobile Calendar keeps view controls accessible without horizontal overflow
     ),
   ).toBe(true);
 });
+
+test("Worklogs link removed from sidebar and /worklogs returns 404", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "owner");
+  const sidebar = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(
+    sidebar.getByRole("link", { name: "Dashboard", exact: true }),
+  ).toBeVisible();
+  await expect(
+    sidebar.getByRole("link", { name: "Worklogs", exact: true }),
+  ).toHaveCount(0);
+  await page.goto("/worklogs");
+  await expect(page.getByText("Page not found")).toBeVisible();
+  await expect(page.getByText("Engineering effort tracking")).toHaveCount(0);
+});
+
+test("Subsystems and Notifications are reached from the top-right menus, not the sidebar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "owner");
+  const sidebar = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(
+    sidebar.getByRole("link", { name: "Dashboard", exact: true }),
+  ).toBeVisible();
+  for (const name of ["Subsystems", "Notifications", "Worklogs"]) {
+    await expect(sidebar.getByRole("link", { name, exact: true })).toHaveCount(
+      0,
+    );
+  }
+  await page.getByRole("button", { name: "Open profile menu" }).click();
+  await page.getByRole("menuitem", { name: "Subsystems" }).click();
+  await expect(page).toHaveURL(/\/subsystems$/);
+  await page.getByRole("button", { name: /Notifications,/ }).click();
+  await page.getByRole("menuitem", { name: "View all notifications" }).click();
+  await expect(page).toHaveURL(/\/notifications$/);
+});
+
+test("mobile navigation excludes Subsystems, Notifications and Worklogs; header menu still reaches Subsystems", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await login(page, "owner");
+  const mobile = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(mobile.getByRole("link", { name: /Dashboard/ })).toBeVisible();
+  for (const name of [/Subsystems/, /Notifications/, /Worklogs/]) {
+    await expect(mobile.getByRole("link", { name })).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Open profile menu" }).click();
+  await page.getByRole("menuitem", { name: "Subsystems" }).click();
+  await expect(page).toHaveURL(/\/subsystems$/);
+});
