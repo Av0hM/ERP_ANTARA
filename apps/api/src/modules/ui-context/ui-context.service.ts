@@ -83,7 +83,6 @@ export class UiContextService {
           manageOperations: manage,
           viewPeople: manage,
           viewResources: manage,
-          viewReports: manage,
         },
         unreadCount: await tx.notification.count({
           where: { userId, isRead: false },

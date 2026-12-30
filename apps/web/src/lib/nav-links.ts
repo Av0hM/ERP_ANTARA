@@ -1,7 +1,6 @@
 import {
   BarChart3,
   CalendarRange,
-  FileText,
   Gavel,
   LayoutDashboard,
   LayoutGrid,
@@ -20,7 +19,6 @@ export const navLinks = [
   { href: "/files", label: "Files", icon: Paperclip, group: "Work" },
   { href: "/decisions", label: "Decisions", icon: Gavel, group: "Engineering" },
   { href: "/analytics", label: "Analytics", icon: BarChart3, group: "Engineering" },
-  { href: "/reports", label: "Reports", icon: FileText, group: "Engineering" },
   { href: "/people", label: "People", icon: Users, group: "Team" },
   { href: "/resources", label: "Resources", icon: LayoutGrid, group: "Team" },
 ];
@@ -28,15 +26,14 @@ export function visibleNavLinks(data: UiContext) {
   return navLinks.filter(
     (link) =>
       (link.href !== "/people" || data.permissions.viewPeople) &&
-      (link.href !== "/resources" || data.permissions.viewResources) &&
-      (link.href !== "/reports" || data.permissions.viewReports),
+      (link.href !== "/resources" || data.permissions.viewResources)
   );
 }
 
 const groups = [
   { title: "Work", hrefs: ["/dashboard", "/tasks", "/calendar"] },
   { title: "Mission", hrefs: ["/decisions", "/files"] },
-  { title: "Manage", hrefs: ["/people", "/resources", "/analytics", "/reports"] },
+  { title: "Manage", hrefs: ["/people", "/resources", "/analytics"] },
 ];
 export function groupedNavLinks(data: UiContext) {
   const visible = visibleNavLinks(data);

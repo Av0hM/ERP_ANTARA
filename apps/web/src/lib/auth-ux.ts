@@ -14,7 +14,7 @@ export function authFailureMessage(code: unknown, reason?: unknown): string {
 export function safeLoginDestination(value: unknown): string {
   if (typeof value !== "string") return "/dashboard";
   if (
-    /^\/(dashboard|tasks|decisions|calendar|files|people|resources|reports|notifications|analytics|subsystems)$/.test(
+    /^\/(dashboard|tasks|decisions|calendar|files|people|resources|notifications|analytics|subsystems)$/.test(
       value,
     )
   )

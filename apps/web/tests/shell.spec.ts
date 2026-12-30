@@ -958,6 +958,18 @@ test("Worklogs link removed from sidebar and /worklogs returns 404", async ({
   await expect(page.getByText("Engineering effort tracking")).toHaveCount(0);
 });
 
+test("Reports is removed from navigation and direct /reports access returns the app 404", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "owner");
+  const sidebar = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(sidebar.getByRole("link", { name: "Reports", exact: true })).toHaveCount(0);
+  const response = await page.goto("/reports");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
+
 test("Subsystems and Notifications are reached from the top-right menus, not the sidebar", async ({
   page,
 }) => {

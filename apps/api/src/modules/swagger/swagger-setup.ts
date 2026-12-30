@@ -44,7 +44,6 @@ export function setupSwagger(app: INestApplication): void {
     .addTag("Resources", "Resource allocation and planning")
     .addTag("Meetings", "Meeting automation and agendas")
     .addTag("Decisions", "Decision log (ADR-lite)")
-    .addTag("Reports", "Handoff packages and reports")
     .addTag("Audit", "Audit logging")
     .addTag("Health", "Health checks and monitoring")
     .addTag("Metrics", "Prometheus metrics")

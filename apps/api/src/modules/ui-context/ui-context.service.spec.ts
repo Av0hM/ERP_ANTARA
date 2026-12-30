@@ -109,7 +109,6 @@ describe("Current UI context presentation", () => {
     expect(result.permissions).toEqual({
       manageOperations: false,
       viewResources: false,
-      viewReports: false,
       viewPeople: false,
     });
   });

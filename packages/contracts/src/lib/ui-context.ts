@@ -24,7 +24,6 @@ export interface UiContext {
     manageOperations: boolean;
     viewPeople: boolean;
     viewResources: boolean;
-    viewReports: boolean;
   };
   unreadCount: number;
 }
