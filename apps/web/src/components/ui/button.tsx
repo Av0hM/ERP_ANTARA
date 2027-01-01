@@ -30,7 +30,7 @@ export function Button({
         size === "md" && "px-4 py-2 text-sm min-h-11",
         size === "lg" && "px-6 py-3 text-base min-h-12",
         variant === "primary" &&
-          "bg-saffron text-white border border-saffron/50 hover:bg-saffron/90 shadow-[0_0_0_1px_rgba(201,120,43,0.3)]",
+          "bg-saffron text-[hsl(var(--on-accent))] border border-saffron/50 hover:bg-saffron/90 shadow-[0_0_0_1px_rgba(201,120,43,0.3)]",
         variant === "secondary" &&
           surface === "dark" &&
           "border border-steel/40 bg-white/5 text-text hover:bg-white/10",
