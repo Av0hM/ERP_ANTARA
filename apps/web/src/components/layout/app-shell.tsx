@@ -17,6 +17,7 @@ import type { DashboardContext, UiContext } from "@antara/contracts";
 import { isUsableSession } from "@/lib/session-safety";
 import { fetchUiContext } from "@/lib/operations-api";
 import { Sidebar } from "./sidebar";
+import { AuroraBackground } from "./aurora-background";
 import { MobileNav } from "./mobile-nav";
 import { ShellHeader } from "./shell-header";
 import { CommandPalette } from "./command-palette";
@@ -203,6 +204,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       }}
     >
       <div className="min-h-screen px-3 py-4 pb-28 md:px-6 lg:pb-6">
+        <AuroraBackground
+          slug={
+            pathname.match(/^\/subsystems\/([^/]+)/)?.[1] ??
+            (current.view === "SUBSYSTEM" ? (current.slug ?? undefined) : undefined)
+          }
+        />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:z-[100] focus:bg-slate-950 focus:p-3"

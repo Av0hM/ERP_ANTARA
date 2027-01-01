@@ -63,7 +63,7 @@ export function DashboardLive() {
     <>
       <section
         aria-label="Dashboard metrics"
-        className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+        className="metrics-grid grid gap-4 md:grid-cols-2 xl:grid-cols-4"
       >
         {isLoading ? (
           <>
@@ -81,6 +81,14 @@ export function DashboardLive() {
           </p>
         )}
       </section>
+      <div className="grid items-start gap-4 xl:grid-cols-[1.5fr_1fr_1fr]">
+        {data?.velocity.length ? (
+          <VelocityChart data={data.velocity} />
+        ) : (
+          <p className="card-dark rounded-xl p-6">
+            No authorized trend history yet.
+          </p>
+        )}
       <section className="card-dark rounded-xl p-6">
         <h2 className="text-xl">Your assigned tasks</h2>
         {tasks.isLoading ? (
@@ -192,14 +200,6 @@ export function DashboardLive() {
           </ul>
         )}
       </section>
-      <section className="grid gap-6 xl:grid-cols-2">
-        {data?.velocity.length ? (
-          <VelocityChart data={data.velocity} />
-        ) : (
-          <p className="card-dark rounded-xl p-6">
-            No authorized trend history yet.
-          </p>
-        )}
         {data?.insights.length ? (
           <InsightList insights={data.insights} />
         ) : (
@@ -207,7 +207,7 @@ export function DashboardLive() {
             No insights available for this context.
           </p>
         )}
-      </section>
+      </div>
     </>
   );
 }

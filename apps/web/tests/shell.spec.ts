@@ -337,6 +337,8 @@ test("desktop collapse, mobile widths and keyboard menu focus", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, "owner");
+  // The sidebar now starts as an icon rail.
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await page.reload();
   await expect(
