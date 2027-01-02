@@ -33,7 +33,7 @@ describe("Phase 1A contracts and safety", () => {
     }
   });
 
-  it("defines exactly the frozen five key/name/slug triples", () => {
+  it("defines exactly the frozen six key/name/slug triples", () => {
     expect(
       canonicalSubsystems.map(({ key, name, slug }) => [key, name, slug]),
     ).toEqual([
@@ -42,6 +42,7 @@ describe("Phase 1A contracts and safety", () => {
       ["GROUND_COMMS", "Ground-Station & Comms", "ground-comms"],
       ["SDM", "SDM", "sdm"],
       ["MAIN_SATELLITE", "Main Satellite", "main-satellite"],
+      ["OBC_SOFTWARE", "OBC & Softwares", "obc-software"],
     ]);
     expect(
       canonicalSubsystems.find(({ key }) => key === "SDM")?.description,

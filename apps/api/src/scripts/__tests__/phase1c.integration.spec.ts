@@ -243,11 +243,12 @@ integration(
         "ADCS",
         "GROUND_COMMS",
         "MAIN_SATELLITE",
+        "OBC_SOFTWARE",
         "PAYLOAD",
         "SDM",
       ]);
       expect(after.targetMemberships).toEqual([]);
-      expect(after.readableSubsystemIds).toHaveLength(5);
+      expect(after.readableSubsystemIds).toHaveLength(6);
       expect(after.counts).toMatchObject({
         users: 1,
         memberships: 0,

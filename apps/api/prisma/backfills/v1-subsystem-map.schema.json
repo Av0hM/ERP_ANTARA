@@ -37,7 +37,7 @@
         "properties": {
           "legacySubsystemId": { "type": "string", "minLength": 1 },
           "targetKey": {
-            "enum": ["ADCS", "PAYLOAD", "GROUND_COMMS", "SDM", "MAIN_SATELLITE"]
+            "enum": ["ADCS", "PAYLOAD", "GROUND_COMMS", "SDM", "MAIN_SATELLITE", "OBC_SOFTWARE"]
           },
           "rationale": { "type": "string", "minLength": 1 },
           "membershipReviewRequired": { "const": true }

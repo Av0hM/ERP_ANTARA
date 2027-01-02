@@ -174,7 +174,7 @@ integration("Phase 1A local PostgreSQL", () => {
     ).toBe(3);
   });
 
-  it("provisions exactly five canonical records, is idempotent, and never creates/promotes users", async () => {
+  it("provisions exactly six canonical records, is idempotent, and never creates/promotes users", async () => {
     expect(await clean.user.count()).toBe(0);
     await provisionCanonicalSubsystems(clean);
     expect(await clean.user.count()).toBe(0);
@@ -196,6 +196,7 @@ integration("Phase 1A local PostgreSQL", () => {
       "ADCS",
       "GROUND_COMMS",
       "MAIN_SATELLITE",
+      "OBC_SOFTWARE",
       "PAYLOAD",
       "SDM",
     ]);

@@ -2,19 +2,24 @@
 
 import { useEffect, useRef } from "react";
 
-const HUES: [RegExp, number][] = [
-  [/power|eps/i, 140],
-  [/comm/i, 350],
-  [/payload|science/i, 262],
-  [/struct|mech/i, 30],
-  [/adcs|attitude|control/i, 195],
-];
+// One distinct colour per view: dashboard context ids and subsystem slugs.
+const HUES: Record<string, number> = {
+  global: 150,
+  managed: 95,
+  personal: 315,
+  adcs: 185,
+  payload: 270,
+  "ground-comms": 350,
+  sdm: 40,
+  "main-satellite": 220,
+  "obc-software": 15,
+};
 
-function hueFor(slug?: string) {
-  if (!slug) return 150;
-  const known = HUES.find(([pattern]) => pattern.test(slug));
-  if (known) return known[1];
-  return [...slug].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 7);
+function hueFor(view: string) {
+  return (
+    HUES[view] ??
+    [...view].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 7)
+  );
 }
 
 const VERTEX = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -29,20 +34,20 @@ vec3 col=vec3(.025,.035,.043);
 float area=exp(-length((u-vec2(.88,.92))*vec2(1.3,1.6))*2.1);
 for(int i=0;i<3;i++){float k=float(i);float base=.62+k*.11+(F(vec2(p.x*1.6+k*4.+t*.05,t*.04))-.5)*.55-(p.x/as-.7)*.25;float d=p.y-base;
 float curtain=smoothstep(-.035,.02,d)*exp(-d*5.5);float rays=.3+1.6*pow(F(vec2(p.x*16.+F(vec2(p.x*2.,t*.12))*6.+k*9.,t*.18)),2.);
-col+=mix(rgb(h+k*22.),rgb(h+110.),clamp(d*2.4,0.,1.))*curtain*rays*area*(1.5-sc*.6);}
+col+=mix(rgb(h+k*22.),rgb(h+45.),clamp(d*2.4,0.,1.))*curtain*rays*area*(1.5-sc*.6);}
 col+=rgb(h)*(area*area*.18+near*.12*area);
 col+=step(.998,H(floor(gl_FragCoord.xy/2.)))*(.35+.3*sin(t*2.+H(gl_FragCoord.xy)*6.));
 gl_FragColor=vec4(col,1.);}`;
 
 /** Decorative backdrop for the signed-in shell. Also switches on the aurora theme. */
-export function AuroraBackground({ slug }: { slug?: string }) {
+export function AuroraBackground({ view }: { view: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const goal = useRef(hueFor(slug));
+  const goal = useRef(hueFor(view));
 
   useEffect(() => {
-    goal.current = hueFor(slug);
+    goal.current = hueFor(view);
     document.documentElement.style.setProperty("--h", String(goal.current));
-  }, [slug]);
+  }, [view]);
 
   useEffect(() => {
     const root = document.documentElement;

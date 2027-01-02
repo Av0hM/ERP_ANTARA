@@ -205,9 +205,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     >
       <div className="min-h-screen px-3 py-4 pb-28 md:px-6 lg:pb-6">
         <AuroraBackground
-          slug={
+          view={
             pathname.match(/^\/subsystems\/([^/]+)/)?.[1] ??
-            (current.view === "SUBSYSTEM" ? (current.slug ?? undefined) : undefined)
+            current.slug ??
+            current.id
           }
         />
         <a
