@@ -1,6 +1,8 @@
 "use client";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Bell, LogOut, RefreshCw, Search as SearchIcon, UserRound } from "lucide-react";
 import { useShell } from "./app-shell";
 import { Brand } from "./brand";
@@ -9,13 +11,37 @@ const panel =
   "z-[80] max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border border-steel/40 bg-slate-950 p-3 text-text shadow-xl";
 const item =
   "block w-full cursor-pointer rounded-lg p-3 text-left text-sm outline-none focus:bg-white/10 data-[highlighted]:bg-white/10";
+const GREETINGS = [
+  "Hello",
+  "Namaste",
+  "Welcome back",
+  "Ready for liftoff",
+  "Signal acquired",
+  "All systems go",
+  "Good to see you",
+  "Back in orbit",
+];
+
 export function ShellHeader() {
+  const pathname = usePathname();
+  const [greeting, setGreeting] = useState(GREETINGS[0]);
+  useEffect(() => {
+    setGreeting(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
+  }, [pathname]);
   const { data, current, select, refresh, logout } = useShell();
   const notifications = useNotificationCenter();
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-steel/30 bg-white/5 p-3">
-      <div className="mr-auto lg:hidden">
-        <Brand />
+    <header className="glass-panel mb-6 flex flex-wrap items-center gap-3 rounded-[1.25rem] p-4 md:px-6">
+      <div className="lg:hidden">
+        <Brand compact />
+      </div>
+      <div className="mr-auto min-w-0">
+        <p className="break-words text-xl font-bold sm:text-2xl">
+          {greeting}, {data.user.name.trim().split(/\s+/)[0]}!
+        </p>
+        <p className="text-sm text-muted">
+          Here is what is happening on your mission.
+        </p>
       </div>
       <div className="flex w-full min-w-0 items-center justify-end gap-2 sm:w-auto">
         {data.contexts.length > 1 ? (
@@ -59,9 +85,10 @@ export function ShellHeader() {
             );
           }}
           aria-label="Open command palette"
-          className="shrink-0 rounded-lg p-2 focus-visible:ring-2 focus-visible:ring-saffron"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 text-sm text-muted focus-visible:ring-2 focus-visible:ring-saffron"
         >
           <SearchIcon className="size-4" />
+          <span className="hidden md:inline md:w-32 md:text-left">Search…</span>
         </button>
         <Dropdown.Root>
           <Dropdown.Trigger asChild>

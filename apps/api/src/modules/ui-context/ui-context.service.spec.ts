@@ -60,10 +60,10 @@ describe("Current UI context presentation", () => {
     }).compile();
     return { service: module.get(UiContextService), db };
   }
-  it("OWNER has all five and global context without memberships", async () => {
+  it("OWNER has all six and global context without memberships", async () => {
     const { service, db } = await fixture("OWNER");
     const result = await service.get("actor");
-    expect(result.contexts).toHaveLength(6);
+    expect(result.contexts).toHaveLength(7);
     expect(result.defaultContextId).toBe("global");
     expect(result.globalAuthority).toBe(true);
     expect(result.permissions.manageOperations).toBe(true);

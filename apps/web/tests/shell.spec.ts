@@ -79,7 +79,7 @@ test.afterAll(async () => {
   await db?.$disconnect();
 });
 
-test("OWNER branding, five contexts, switching and notification/profile menus", async ({
+test("OWNER branding, six subsystem contexts, switching and notification/profile menus", async ({
   page,
 }) => {
   await login(page, "owner");
@@ -94,7 +94,7 @@ test("OWNER branding, five contexts, switching and notification/profile menus", 
   ).toBeVisible();
   await expect(
     page.getByLabel("Dashboard context").locator("option"),
-  ).toHaveCount(6);
+  ).toHaveCount(7);
   const response = page.waitForResponse((r) =>
     r.url().includes(`/analytics/bundle?subsystemId=${adcs}`),
   );

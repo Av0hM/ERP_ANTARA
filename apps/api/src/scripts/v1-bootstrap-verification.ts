@@ -95,7 +95,7 @@ export async function verifyBootstrap(prisma: PrismaClient, userId: string) {
       roleConflicts: roleConflicts.length,
     };
     const catalogValid =
-      subsystems.length === 5 &&
+      subsystems.length === canonicalSubsystems.length &&
       canonicalSubsystems.every((c) =>
         subsystems.some(
           (s) => s.key === c.key && s.name === c.name && s.slug === c.slug,

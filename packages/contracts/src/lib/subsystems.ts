@@ -35,6 +35,13 @@ export const canonicalSubsystems = [
     description: "Main spacecraft and integrated satellite work",
     color: "#6aa4ff",
   },
+  {
+    key: "OBC_SOFTWARE",
+    name: "OBC & Softwares",
+    slug: "obc-software",
+    description: "On-board computer and flight software",
+    color: "#c4a8ff",
+  },
 ] as const;
 
 export type SubsystemKey = (typeof canonicalSubsystems)[number]["key"];
